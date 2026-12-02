@@ -275,34 +275,50 @@ export const STUDIES: Study[] = [
     // button takes them on. Facts from the eai-settings write-up (projects.ts) and the user-testing essay:
     // 0 of 5 → 5 of 5 setting up a chatbot; 5 of 5 found the right settings. Scenes from the real prototype
     // (prototypes repo, workspace-ai-demo/build-web) with the workspace as NYC Council
-    lead: 'People turned AI on and thought they were done.',
-    rest: 'Clearer navigation and an onward journey took setting up a chatbot from 0 of 5 people to 5 of 5.',
-    rows: [
-      ['Set up an AI chatbot', '0 of 5 → 5 of 5 people'],
-      ['Found the right settings', '5 of 5 people'],
-      ['Built as', 'Working HTML prototypes, generated with AI'],
-      ['Role', 'Lead product designer'],
-    ],
+    // Re-told in Gareth's order (2026-12-02): 1. workspace and app looked the same, so the app was nested in the
+    // workspace; 2. much of an app's setup lives in workspace settings, so going between them was jumpy:
+    // workspace settings became a dialog over the app; 3. people turned the chatbot on and thought they were
+    // done: turning it on lights a Set up button into the chatbot's setup flow. Each fix shows first, the
+    // first release one click away (Now | Before)
+    lead: 'People got lost in our product and couldn’t finish setting it up.',
+    rest: 'I fixed it one problem at a time: in testing, 0 of 5 people finished, then 5 of 5.',
+    role: 'Lead product designer, prototyping in HTML with AI',
+    rows: [['Finished setting up an AI chatbot', '0 of 5 → 5 of 5 people']],
     blocks: [
-      { moment: { scene: 'eai-result' }, line: 'Workspace settings opens over the app; turn the chatbot on for Parking permit, and Set up takes you straight into its first setup step.' },
-
-      { lead: 'Problem: lost between two kinds of settings.', rest: 'Workspace settings and app settings looked the same, and workspace settings took you out of the app.' },
-      { moment: { scene: 'eai-settings-problem' }, line: 'Add in Workspace Settings takes you to a separate page; turn the chatbot on, close, and you land on Home, not back in the app.' },
-      { lead: 'Answer: workspace settings opens over the app.', rest: 'A dialog, so closing it leaves you where you were.' },
-      { moment: { scene: 'eai-settings-answer' }, line: 'Workspace settings opens as a dialog over the app; turn the chatbot on, Done, and you’re still in the app.' },
-
-      { lead: 'Problem: we assumed people knew what was next.', rest: 'They turned the chatbot on, saw it saved and stopped, sure they’d finished.' },
-      { moment: { scene: 'eai-onward-problem' }, line: 'The chatbot is turned on and saved, but nothing says what’s next, so people stop here.' },
-      { lead: 'Answer: a button to the next step.', rest: 'Turn it on for an app, and a Set up button takes you straight there.' },
-      { moment: { scene: 'eai-onward-answer' }, line: 'Turn the chatbot on for Parking permit and its Set up button lights up; Set up closes settings and opens the first step of setting it up.' },
+      { moment: { scene: 'eai-result' }, line: 'Setting up an AI chatbot, start to finish, after the fixes.' },
 
       {
-        lead: 'It works on any setup flow.',
-        list: [
-          'Open settings over where people are.',
-          'Never assume people know the next step: give them a button to it.',
-        ],
+        lead: 'People couldn’t tell where they were.',
+        rest: 'The workspace and the apps in it looked the same. Now each app sits inside the workspace.',
+        rows: [['Found the right settings', '5 of 5 people']],
       },
+      {
+        moment: { scene: 'eai-navigation-answer' },
+        line: 'You can always see which app you’re in.',
+        was: { media: { scene: 'eai-navigation-problem' }, line: 'Before: an app looked just like the workspace around it.' },
+      },
+
+      {
+        lead: 'Setting things up meant jumping back and forth.',
+        rest: 'Much of an app’s setup lives in workspace settings. Now those open over the app, and closing them puts you back.',
+      },
+      {
+        moment: { scene: 'eai-settings-answer' },
+        line: 'Settings open on top; close them and you’re where you were.',
+        was: { media: { scene: 'eai-settings-problem' }, line: 'Before: settings were a separate page; closing them dropped you somewhere else.' },
+      },
+
+      {
+        lead: 'People thought they’d finished when they hadn’t.',
+        rest: 'Turning the chatbot on was only the first step. Now a Set up button takes you to the next one.',
+      },
+      {
+        moment: { scene: 'eai-onward-answer' },
+        line: 'Turning it on leads straight to the next step.',
+        was: { media: { scene: 'eai-onward-problem' }, line: 'Before: turned on and saved, with no sign of what was next.' },
+      },
+
+      { lead: 'Together, these took setup from 0 of 5 people to 5 of 5.', rest: 'In testing, every person could now set up a chatbot on their own.' },
     ],
   },
 ]

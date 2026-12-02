@@ -472,9 +472,32 @@ export function FeaturesCard({ chatbot, target }: { chatbot: boolean; target?: s
   )
 }
 
-// Workspace settings as a dialog over the app's pane (adDialog: a grey footer holds the CTA). Small,
-// so the app's bar, title and rail stay in view around it
-export function SettingsDialog({ open, chatbot, toggle, done }: { open: boolean; chatbot: boolean; toggle: string; done: string }) {
+// Workspace settings as a dialog over the app (admin-workspace-settings.js, .ad-workspace-settings-modal):
+// the real one is large, inset from the window, with its own settings nav and the page beside it, closed by
+// its ×. Gareth (2026-12-02): keep it this size, not a small card. Compact (a phone) keeps a small dialog
+function BigDialog({ open, title, close, label, children }: { open: boolean; title: string; close?: string; label: string; children: ReactNode }) {
+  return (
+    <div className="eaw-dlg-wrap" data-open={open || undefined}>
+      <div className="eaw-scrim" />
+      <div className="eaw-dlg eaw-dlg--big" role="dialog" aria-label={label}>
+        <SettingsNav layout="wide" />
+        <div className="eaw-dlg__main">
+          <div className="eaw-setbar"><span>{title}</span><span className="eaw-x" data-target={close} data-cursor={close ? 'hand' : undefined}><Ico n="x" /></span></div>
+          <div className="eaw-setbody">{children}</div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function SettingsDialog({ open, chatbot, toggle, done, layout = 'wide' }: { open: boolean; chatbot: boolean; toggle: string; done: string; layout?: Layout }) {
+  if (layout === 'wide') {
+    return (
+      <BigDialog open={open} title="Enable AI features in apps" close={done} label="Workspace settings">
+        <FeaturesCard chatbot={chatbot} target={toggle} />
+      </BigDialog>
+    )
+  }
   return (
     <div className="eaw-dlg-wrap" data-open={open || undefined}>
       <div className="eaw-scrim" />
@@ -512,6 +535,34 @@ const FEATURE_APPS = ['Parking permit', 'Building permit', 'Street vendor licenc
 export function FeatureDialog({ open, on, toggle, setup, layout = 'wide' }: { open: boolean; on: boolean; toggle: string; setup: string; layout?: Layout }) {
   // Compact lists the apps whose names fit beside their controls
   const apps = layout === 'wide' ? FEATURE_APPS : FEATURE_APPS.filter((n) => n.length < 18)
+  const table = (
+    <div className="eaw-ftable">
+      <div className="eaw-ftable__head"><span>App</span><span>Enabled</span><span>Setup</span></div>
+      {apps.map((name, i) => {
+        const lit = i === 0 && on
+        return (
+          <div key={name} className="eaw-ftable__row">
+            <span className="eaw-table__name">{name}</span>
+            <Toggle on={lit} target={i === 0 ? toggle : undefined} />
+            <span className="eaw-setup" data-on={lit || undefined} data-target={i === 0 ? setup : undefined} data-cursor={i === 0 ? 'hand' : undefined}>Set up</span>
+          </div>
+        )
+      })}
+    </div>
+  )
+  if (layout === 'wide') {
+    return (
+      <BigDialog open={open} title="AI Chatbot" label="Workspace settings: AI Chatbot">
+        <section className="eaw-card eaw-card--flush">
+          <div className="eaw-card__hd">
+            <div className="eaw-card__title">AI Chatbot</div>
+            <div className="eaw-card__desc">Enable this feature for an app, then choose Set up to add it to one of the app’s workflows.</div>
+          </div>
+          {table}
+        </section>
+      </BigDialog>
+    )
+  }
   return (
     <div className="eaw-dlg-wrap" data-open={open || undefined}>
       <div className="eaw-scrim" />

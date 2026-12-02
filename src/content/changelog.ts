@@ -14,6 +14,22 @@ export interface ChangelogEntry {
 // Changelog entries - newest first
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '3.18.2',
+    date: '2026-12-02',
+    title: 'Setting up AI: the story in three problems',
+    description: 'The Enterprise AI setup study re-told for a reader with no context: people got lost in the product, three problems fixed one at a time, and 0 of 5 people finishing setup became 5 of 5.',
+    changes: [
+      'Headlines name the problem in plain words; the product terms move to the line under each',
+      'Three sections in order: the app nested in the workspace, workspace settings in a dialog, a Set up button after turning the chatbot on',
+      'Each fix shows first with the first release one click away (Now | Before); the navigation scene joins the study and opens in the app',
+      'Workspace settings is the large dialog again, its own settings nav beside the page, closed with its ×',
+      'Captions stack under the Now | Before switch on phones',
+      'Closes on the result: 0 of 5 to 5 of 5',
+    ],
+    aiTools: ['Claude Code'],
+    branch: 'GChainey/eai-setup-story',
+  },
+  {
     version: '3.18.1',
     date: '2026-11-25',
     title: 'Testing on live models and the agent-built website, live',
