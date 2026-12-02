@@ -245,7 +245,7 @@ function Moment({ media, line, was }: { media: Media; line: string; was?: { medi
           )
           : <Art media={shown.media} />}
       </div>
-      <figcaption className="flex items-start justify-between gap-4 self-center text-[13px] leading-[20px]" style={{ width: COL, color: GREY }}>
+      <figcaption className="flex flex-col items-start gap-2 self-center text-[13px] leading-[20px] sm:flex-row sm:justify-between sm:gap-4" style={{ width: COL, color: GREY }}>
         <span className="text-pretty">{shown.line}</span>
         {was && (
           <span role="tablist" aria-label="Now, before, or compare the two" className="grid shrink-0 grid-cols-3 rounded-full p-0.5" style={{ boxShadow: `0 0 0 1px ${LINE}` }}>

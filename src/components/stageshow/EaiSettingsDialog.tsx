@@ -174,7 +174,7 @@ function Scene({ s, layout }: { s: S; layout: Layout }) {
   return (
     <>
       {/* No note in the scene: the study's headline above says problem or answer, the caption below says what happens (Gareth, 2026-11-22) */}
-      <Win vis={layout === 'wide' ? 808 : 492} overlay={<SettingsDialog open={s.dlg} chatbot={s.on} toggle="dlg-tog" done="done" />}>
+      <Win vis={layout === 'wide' ? 808 : 492} overlay={<SettingsDialog layout={layout} open={s.dlg} chatbot={s.on} toggle="dlg-tog" done="done" />}>
         <Fade value={s.screen} states={{ appP: <AiFeatures layout={layout} on={false} />, appF: <AiFeatures layout={layout} on={s.card} />, settings: <SettingsPage layout={layout} on={s.on} />, home: <Home layout={layout} /> }} />
       </Win>
     </>

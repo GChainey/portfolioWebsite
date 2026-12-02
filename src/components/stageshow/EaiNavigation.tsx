@@ -36,19 +36,27 @@ async function visit(a: Act<S>, back: 'back' | 'ws-crumb', hold: number, mark: s
   await a.move(at(a, REST), { duration: 800 })
 }
 
+// In the app first (the point of the scene), out to Home briefly, then back in: it loops where it began.
+// Gareth (2026-12-02): the study's line is "you can always see which app you're in", so the app holds the frame
+async function inApp(a: Act<S>, back: 'back' | 'ws-crumb', hold: number) {
+  await a.wait(hold)
+  await a.click(back === 'back' ? 'back' : { at: 'ws-crumb', x: 0.25, y: 0.5 })
+  await a.set({ screen: 'home' })
+  await a.move(at(a, REST), { duration: 700 })
+  await a.wait(500)
+  await a.click('open-app')
+  await a.set({ screen: 'app' })
+  await a.move(at(a, BAR_REST), { duration: 800 })
+}
+
 const scripts = {
-  // Loops on its own: back to workspace is where it began
   problem: async (a: Act<S>) => {
-    await a.wait(1000)
-    a.mark('before')
-    await visit(a, 'back', 1800, 'same')
-    await a.wait(700)
+    a.mark('same')
+    await inApp(a, 'back', 2600)
   },
   answer: async (a: Act<S>) => {
-    await a.wait(1000)
-    a.mark('before')
-    await visit(a, 'ws-crumb', 2600, 'payoff')
-    await a.wait(700)
+    a.mark('payoff')
+    await inApp(a, 'ws-crumb', 3000)
   },
   both: async (a: Act<S>) => {
     await a.wait(1000)
@@ -178,11 +186,12 @@ const LABEL = {
 
 export function EaiNavigation({ bare = true, mode = 'both' }: { bare?: boolean; mode?: Mode } = {}) {
   const fix = mode === 'answer'
-  const initial: S = { fix, screen: 'home' }
+  // The single modes open in the app; 'both' still starts on Home
+  const initial: S = { fix, screen: mode === 'both' ? 'home' : 'app' }
   const poster: S = { fix: mode !== 'problem', screen: 'app' }
   return (
     <figure className={bare ? 'not-prose eaw eaw--bare' : 'not-prose eaw my-8'} role="img" aria-label={LABEL[mode]}>
-      <Stage width={1280} height={884} compact={{ below: 600, width: 358, height: 532 }} initial={initial} poster={poster} script={scripts[mode]} play="loop" fill={!bare} cursor={{ at: REST, style: 'large' }} className="eaw">
+      <Stage width={1280} height={884} compact={{ below: 600, width: 358, height: 532 }} initial={initial} poster={poster} script={scripts[mode]} play="loop" fill={!bare} cursor={{ at: mode === 'both' ? REST : BAR_REST, style: 'large' }} className="eaw">
         {(s, _rect, layout) => <Scene s={s} layout={layout === 'compact' ? 'compact' : 'wide'} />}
       </Stage>
     </figure>

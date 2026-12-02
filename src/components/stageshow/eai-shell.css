@@ -459,3 +459,12 @@
 .eaw .eaw-dlg .eaw-ftable__head > span:not(:first-child) { justify-self: stretch; text-align: center; } /* centred over its control (as line ~390), the box filling the column */
 .eaw.eaw--onward .ss-stage:not([data-layout='compact']) .eaw-dlg { margin-top: -20px; }
 .eaw [data-layout='compact'] .eaw-newwf { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; }
+
+/* The large workspace settings dialog (the real .ad-workspace-settings-modal): inset 40 from the window,
+   its own settings nav beside the page, the page scrolling under its bar */
+.eaw .eaw-dlg.eaw-dlg--big { display: grid; grid-template-columns: 260px minmax(0, 1fr); width: calc(100% - 80px); height: calc(var(--eaw-vis, 600px) - 80px); margin-top: 0; border-radius: 16px; }
+.eaw .eaw-dlg--big .eaw-setnav { background: #fff; }
+/* Centred like the real one: the scenes' small-dialog nudges don't apply */
+.eaw.eaw .ss-stage .eaw-dlg.eaw-dlg--big { margin-top: 0; }
+.eaw .eaw-dlg__main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: var(--eaw-wash); }
+.eaw .eaw-dlg__main .eaw-setbar { background: #fff; }
