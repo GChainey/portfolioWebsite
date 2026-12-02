@@ -52,16 +52,20 @@ const SCENES = {
   'eai-onward-answer': () => <EaiOnward mode="answer" />,
 }
 
+type Still = { src: string; title: string; note?: string }
+// A slide: an image, or a live page (src or live), with an optional label; href opens the real thing
+type Slide = { src?: string; live?: string; title?: string; note?: string; href?: string }
 type Region = { x: number; y: number; width: number; height: number }
 export type Media =
   | { replay: string; region?: Region; phone?: boolean; ground?: boolean } // an HTML replay, sharp at any size. phone: a phone-sized recording, shown in an iPhone on the grey (region crops off its own status bar). ground: the recording paints its own grey page, so it fills the shell with no white panel round it
   | { video: string; ratio: number; fill?: boolean; window?: boolean; poster?: string } // the pre-AI work, which only exists as video. Below 1, a phone; fill: the clip itself edge to edge, no device (a posted clip); window: a whole app, framed as a window on the grey (AppWindow). poster: shown until it plays, and instead of it for reduced motion; with a poster it plays only while on screen
-  | { stills: string[] } // a few stills side by side, two to a row
+  | { stills: (string | Still)[] } // a few stills side by side, two to a row; with a title (and note), labelled under each
+  | { carousel: Slide[]; ratio: number; size?: 'large' | 'small'; bare?: boolean } // a row to swipe through: large shows one and a peek of the next, small two at a time. bare: each slide is its own picture (posts in mixed formats), standing on the grey with no card
   | { scene: keyof typeof SCENES } // a Stageshow scene
   | { image: string; ratio: number } // a cut-out still (phones on a transparent ground), standing on the grey
   | { funnel: FunnelData } // the interactive funnel: first release, or after the fixes
   | { before: string; after: string } // two phone recordings side by side: the original, then the fix
-  | { live: string; ratio: number; title: string; mat?: boolean } // a live HTML page (a shader running for real), framed; mat for a tool on the grey
+  | { live: string; ratio: number; title: string; mat?: boolean; design?: number } // a live HTML page (a shader running for real), framed; mat for a tool on the grey. design: lay the page out at this width and scale it down to fit, so a desktop page keeps its desktop layout (click in and scroll)
   | { board: string; alt: string } // one board or still (a design file's frame), in the shell
 
 export type Block =
@@ -166,17 +170,98 @@ function AppWindow({ children }: { children: ReactNode }) {
 }
 
 // A live page in an iframe: the real thing, sharp at any size. Loads when near the screen.
-function Live({ src, ratio, title }: { src: string; ratio: number; title: string }) {
-  return <iframe src={src} title={title} loading="lazy" className="block w-full border-0" style={{ aspectRatio: ratio }} />
+export function Live({ src, ratio, title, design }: { src: string; ratio: number; title: string; design?: number }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [scale, setScale] = useState(0)
+  useEffect(() => {
+    const el = box.current
+    if (!el || !design) return
+    const fit = () => setScale(el.clientWidth / design)
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [design])
+  if (!design) return <iframe src={src} title={title} loading="lazy" className="block w-full border-0" style={{ aspectRatio: ratio }} />
+  return (
+    <div ref={box} className="relative w-full overflow-hidden" style={{ aspectRatio: ratio }}>
+      {scale > 0 && (
+        <iframe src={src} title={title} loading="lazy" className="absolute left-0 top-0 block border-0"
+          style={{ width: design, height: design / ratio, transform: `scale(${scale})`, transformOrigin: '0 0' }} />
+      )}
+    </div>
+  )
+}
+
+// A row to swipe through (native scroll snap, so a trackpad or a finger just works), with arrows and
+// a count for a mouse. Large: one slide and a peek of the next; small: two at a time
+function Carousel({ slides, ratio, size = 'large', bare = false }: { slides: Slide[]; ratio: number; size?: 'large' | 'small'; bare?: boolean }) {
+  const track = useRef<HTMLDivElement>(null)
+  const [at, setAt] = useState(0)
+  const step = () => {
+    const el = track.current
+    const first = el?.firstElementChild as HTMLElement | null
+    return first ? first.offsetWidth + 12 : 0
+  }
+  const go = (dir: number) => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    track.current?.scrollBy({ left: dir * step(), behavior: reduce ? 'auto' : 'smooth' })
+  }
+  const onScroll = () => {
+    const el = track.current
+    if (!el) return
+    const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4
+    setAt(end ? slides.length - (size === 'small' ? 2 : 1) : Math.round(el.scrollLeft / Math.max(1, step())))
+  }
+  const last = slides.length - (size === 'small' ? 2 : 1)
+  const width = size === 'small' ? 'calc((100% - 12px) / 2)' : 'calc(100% - 64px)'
+  return (
+    <div className="rounded-[20px] py-3 min-[600px]:py-6" style={{ background: SHELL }}>
+      <div ref={track} onScroll={onScroll} className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-3 [scrollbar-width:none] min-[600px]:px-6 min-[600px]:[scroll-padding-inline:24px] [scroll-padding-inline:12px] [&::-webkit-scrollbar]:hidden">
+        {slides.map((s, i) => {
+          const art = s.live
+            ? <iframe src={s.live} title={s.title ?? ''} loading="lazy" className="block h-full w-full border-0" />
+            // eslint-disable-next-line @next/next/no-img-element
+            : <img src={s.src} alt={s.title ?? ''} loading="lazy" draggable={false} className={bare ? 'block max-h-full max-w-full' : 'block h-full w-full object-contain'} />
+          return (
+            <figure key={i} className="flex shrink-0 snap-start flex-col gap-2" style={{ width }}>
+              <div className={bare ? 'flex min-h-0 items-center justify-center overflow-hidden' : 'overflow-hidden rounded-[10px] bg-white'} style={{ aspectRatio: ratio, boxShadow: bare ? undefined : `0 0 0 1px ${LINE}` }}>
+                {s.href ? <a href={s.href} target="_blank" rel="noreferrer" className="block h-full w-full">{art}</a> : art}
+              </div>
+              {s.title && (
+                <figcaption className="flex items-baseline gap-2 px-1 text-[13px] leading-[20px]">
+                  {s.href
+                    ? <a href={s.href} target="_blank" rel="noreferrer" className="shrink-0 underline decoration-[#c8c8c8] underline-offset-4 transition-[text-decoration-color] duration-150 hover:decoration-current" style={{ color: INK }}>{s.title} ↗</a>
+                    : <span className="shrink-0" style={{ color: INK }}>{s.title}</span>}
+                  {s.note && <span className="truncate" style={{ color: GREY }}>{s.note}</span>}
+                </figcaption>
+              )}
+            </figure>
+          )
+        })}
+      </div>
+      <div className="mt-3 flex items-center justify-end gap-2 px-3 min-[600px]:px-6">
+        <span className="mr-1 text-[13px] tabular-nums leading-[20px]" style={{ color: GREY }}>{Math.min(at, last) + 1} / {last + 1}</span>
+        {[-1, 1].map((dir) => (
+          <button key={dir} type="button" onClick={() => go(dir)} disabled={dir < 0 ? at <= 0 : at >= last} aria-label={dir < 0 ? 'Previous' : 'Next'}
+            className="flex size-8 items-center justify-center rounded-full bg-white transition-[transform,opacity] duration-150 ease-out active:scale-[0.97] disabled:opacity-40"
+            style={{ boxShadow: `0 0 0 1px ${LINE}`, color: INK }}>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={dir < 0 ? 'M8.5 3 4.5 7l4 4' : 'M5.5 3l4 4-4 4'} /></svg>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 function Art({ media }: { media: Media }) {
   if ('live' in media) {
-    if (media.mat) return <Mat><Live src={media.live} ratio={media.ratio} title={media.title} /></Mat>
-    return <div className="overflow-hidden rounded-[20px]" style={{ background: SHELL }}><Live src={media.live} ratio={media.ratio} title={media.title} /></div>
+    if (media.mat) return <Mat><Live src={media.live} ratio={media.ratio} title={media.title} design={media.design} /></Mat>
+    return <div className="overflow-hidden rounded-[20px]" style={{ background: SHELL }}><Live src={media.live} ratio={media.ratio} title={media.title} design={media.design} /></div>
   }
   // eslint-disable-next-line @next/next/no-img-element
   if ('board' in media) return <Shell><img src={media.board} alt={media.alt} className="block w-full" /></Shell>
+  if ('carousel' in media) return <Carousel slides={media.carousel} ratio={media.ratio} size={media.size} bare={media.bare} />
   if ('funnel' in media) return <Funnel data={media.funnel} />
   if ('before' in media) return <PhonePair before={media.before} after={media.after} />
   if ('image' in media) return (
@@ -212,7 +297,16 @@ function Art({ media }: { media: Media }) {
     // Stills paint their own grey ground, so they sit straight on the shell: no card round each
     <div className="grid grid-cols-2 gap-3 rounded-[20px] p-3" style={{ background: SHELL }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {media.stills.map((s) => <img key={s} src={s} alt="" className="block w-full" />)}
+      {media.stills.map((s) => typeof s === 'string'
+        // eslint-disable-next-line @next/next/no-img-element
+        ? <img key={s} src={s} alt="" className="block w-full" />
+        : (
+          <figure key={s.src} className="flex flex-col gap-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={s.src} alt={s.title} className="block w-full rounded-[6px]" />
+            <figcaption className="px-1 pb-1 text-[13px] leading-[20px]"><span style={{ color: INK }}>{s.title}</span>{s.note && <span style={{ color: GREY }}> {s.note}</span>}</figcaption>
+          </figure>
+        ))}
     </div>
   )
 }
@@ -281,7 +375,8 @@ export function CaseStudy({ study }: { study: Study }) {
     ))
   return (
     <div className="min-h-screen overflow-x-clip bg-white text-[15px] leading-[22px]" style={{ color: INK }}>
-      <main className="mx-auto flex max-w-[588px] flex-col gap-24 px-6 pb-24 pt-16">
+      {/* 96px between sections; text sits 48px above the asset it introduces, so it reads with it */}
+      <main className="mx-auto flex max-w-[588px] flex-col gap-24 px-6 pb-24 pt-16 [&>section+figure]:-mt-12">
         <header className="flex items-start justify-between gap-4">
           <Link href="/" className="transition-opacity hover:opacity-70">← Gareth Chainey</Link>
           <span className="text-right" style={{ color: GREY }}>{study.label}, {study.meta}</span>

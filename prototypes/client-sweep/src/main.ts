@@ -49,7 +49,7 @@ function teardown() {
 }
 
 async function clip(name: string): Promise<Clip> {
-  const rec = await load<Rec>(`/replays/${name}.json`)
+  const rec = await load<Rec>(`${import.meta.env.BASE_URL}replays/${name}.json`)
   const el = document.createElement('div')
   el.className = 'rec'
   el.style.transform = `scale(${SCALE})`
@@ -172,9 +172,9 @@ function cardsPath(cards: Card[]) {
 
 type Scene = { clip: string; name: string; level: string; logo: string }
 const SCENES: Scene[] = [
-  { clip: 'caseload-council', name: 'Cumberland Council', level: 'Council', logo: '/logos/Cumberland_City_Council_mark.svg' },
-  { clip: 'caseload-state', name: 'NSW Planning', level: 'State', logo: '/logos/NSW-ONLY-nsw-government-logo.svg' },
-  { clip: 'caseload-polska', name: 'Polska', level: 'Country', logo: '/logos/poland-flag.svg' },
+  { clip: 'caseload-council', name: 'Cumberland Council', level: 'Council', logo: import.meta.env.BASE_URL + 'logos/Cumberland_City_Council_mark.svg' },
+  { clip: 'caseload-state', name: 'NSW Planning', level: 'State', logo: import.meta.env.BASE_URL + 'logos/NSW-ONLY-nsw-government-logo.svg' },
+  { clip: 'caseload-polska', name: 'Polska', level: 'Country', logo: import.meta.env.BASE_URL + 'logos/poland-flag.svg' },
 ]
 // Each clip plays from FROM until TAIL before its end: the cursor drifts and returns to where it
 // started, so the cut to the next clip doesn't move it
@@ -425,6 +425,8 @@ document.addEventListener('keydown', (e) => {
 
 // ?capture=1: just the frame, for recording the video (no picker, no surround)
 if (new URLSearchParams(location.search).has('capture')) document.documentElement.classList.add('capture')
+// ?embed=1: the frame alone, filling the page (the portfolio's RFP study shows it in an iframe)
+if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('capture', 'embed')
 setActive((parseInt(new URLSearchParams(location.search).get('v') ?? '', 10) || 1) - 1)
 // Enable the slide only after first paint, so load doesn't animate.
 requestAnimationFrame(() => requestAnimationFrame(() => picker.setAttribute('data-ready', '')))

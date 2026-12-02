@@ -14,6 +14,22 @@ export interface ChangelogEntry {
 // Changelog entries - newest first
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '3.19.0',
+    date: '2026-12-02',
+    title: 'RFP and website studies, told in the product',
+    description: 'The RFP study opens on a reel of its own sections and shows the newest DAISY design in use; the website study tells one brand for people and agents, from the kit to the released site and its marketing. Testing on live models goes back to the dev server.',
+    changes: [
+      'RFP hero: each section’s clip in turn (the three-tender sweep, the RFI, sourced answers, the council standard and its rewrite), with the sections named and clickable under it',
+      'RFP: the live client sweep is back; new recordings of an RFI issue opening where it was raised and of a chat answer opening its source; the rewrite clip trimmed with faster typing',
+      'Website study: the released site live, the brand hub and kit in a Finder, the first prototype, the ten remixes and four kept ideas, the final site, marketing posts, rules from feedback and the stop-motion loops',
+      'Case studies: text sits 48px above the asset it introduces (96px between sections)',
+      'Case study media: carousels, labelled stills and live pages laid out at desktop width',
+      'Testing on live models hidden: off the homepage and out of /work, still at /draft/configurator on the dev server',
+    ],
+    aiTools: ['Claude Code'],
+    branch: 'GChainey/rfp-website-polish',
+  },
+  {
     version: '3.18.2',
     date: '2026-12-02',
     title: 'Setting up AI: the story in three problems',

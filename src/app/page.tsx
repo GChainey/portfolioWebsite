@@ -53,11 +53,12 @@ const PRODUCTS: { name: string; desc: string; href: string; landing: string; pie
 ]
 
 // piece as the products; the RFP's is its Stageshow scene, which fills its card instead. A /draft/
-// href is a short case study still on the dev server only: off it, the name is plain text
-const PROJECTS: { name: string; desc: string; year: string; href?: string; piece: string; scene?: ReactNode; bare?: boolean }[] = [
+// href is a short case study still on the dev server only: off it, the name is plain text. hidden: on the
+// dev server only (PARKED_LIVE), left off the live site
+const PROJECTS: { name: string; desc: string; year: string; href?: string; piece: string; scene?: ReactNode; bare?: boolean; hidden?: boolean }[] = [
   { name: 'Winning a tender', desc: 'A working product, not mock-ups, that answered a state government tender.', year: '2025', href: '/work/rfp', piece: 'rfp', scene: <RfpLetter filled /> },
   { name: 'Setting up AI, start to finish', desc: 'People got lost setting up our product. Fixed one problem at a time, now 5 of 5 finish.', year: '2026', href: '/work/eai-setup', piece: 'eai-setup', scene: <EaiResult filled /> },
-  { name: 'Testing on live models', desc: 'Built in code on real models, where a Figma prototype couldn’t answer the question.', year: '2025–26', href: '/work/configurator', piece: 'configurator' },
+  { name: 'Testing on live models', desc: 'Built in code on real models, where a Figma prototype couldn’t answer the question.', year: '2025–26', href: '/draft/configurator', piece: 'configurator', hidden: true }, // Hidden 2026-12-02 (Gareth)
   { name: 'An agent-built website', desc: 'Our brand written as files agents build from, then the website built from them.', year: '2026', href: '/work/website', piece: 'html-brand-website' },
 ]
 
@@ -446,7 +447,7 @@ export default function Home() {
             has no label */}
         <section id="projects" className="dr-rise flex scroll-mt-10 flex-col" style={{ ...rise(1), gap: 'var(--intro)' }}>
           <Headline as="p" lead={withCompanies(ABOUT[about].lead)} rest={withCompanies(ABOUT[about].rest)} />
-          <Rail label="Work at Enterprise AI" hideLabel items={PROJECTS} render={(p, focus, near) => <WorkCard p={p} focus={focus} near={near} pad={PAD} />} />
+          <Rail label="Work at Enterprise AI" hideLabel items={PROJECTS.filter((p) => !p.hidden || PARKED_LIVE)} render={(p, focus, near) => <WorkCard p={p} focus={focus} near={near} pad={PAD} />} />
         </section>
 
 

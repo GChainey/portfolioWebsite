@@ -1,0 +1,61 @@
+/* tokens.css: the Enterprise AI website's target tokens (the White theme).
+   Made from SYSTEM.md by brand/guidelines/website/tokens.py; edit SYSTEM.md, then run it.
+   The live site still runs V3 (SKILL.md) until the move is its own ticket.
+   Open: the marker colour. This is SYSTEM.md's; BRAND.md's Cyan is #5CE1FF. */
+
+:root {
+  --color-page: #FFFFFF;
+  --color-subtle: #F5F5F5;
+  --color-border: #E5E5E5;
+  --color-text-strong: #0A0A0A;
+  --color-text: #525252;
+  --color-action: #0A0A0A;
+  --color-marker: #8EDFF9;
+  --color-success: #15803D;
+  --color-danger: #B91C1C;
+
+  --font-display: "Inter Tight", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-code: "IBM Plex Mono", ui-monospace, monospace;
+
+  --text-display: 700 56px/60px var(--font-display);
+  --text-display-tracking: -0.03em;
+  --text-heading-1: 700 40px/44px var(--font-display);
+  --text-heading-1-tracking: -0.025em;
+  --text-heading-2: 700 24px/30px var(--font-display);
+  --text-heading-2-tracking: -0.02em;
+  --text-heading-3: 600 18px/26px var(--font-body);
+  --text-lead: 400 18px/28px var(--font-body);
+  --text-body: 400 16px/26px var(--font-body);
+  --text-label: 600 15px/20px var(--font-body);
+  --text-small: 400 14px/20px var(--font-body);
+  --text-code: 400 14px/20px var(--font-code);
+
+  --space-8: 8px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-96: 96px;
+  --space-128: 128px;
+  --space-256: 256px;
+
+  --radius-pill: 999px;
+  --radius-card: 16px;
+  --radius-media: 16px;
+
+  --section-gap: 256px;
+  --section-gap-phone: 128px;
+  --column-gap: 64px;
+  --group-gap: 64px;
+  --heading-to-lead: 24px;
+  --lead-to-buttons: 32px;
+  --container: 1152px;
+  --reading: 720px;
+  --lesson: 960px;
+  --header-height: 72px;
+  --hero-top: 96px;
+  --control-height: 48px;
+  --control-height-small: 32px;
+}

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product UI, simplified · Enterprise AI</title>
+<!-- An example artefact (ARTEFACTS.md, draft): the platform's builder, simplified the Stageshow way.
+     One window in the website's grey media frame, running off two edges; real words only on what the
+     story is about (the app, its steps, publishing it), bars for the rest. One beat: Publish, then
+     Published and Live. The poster (what reduced motion, a thumbnail or a still export shows) is that
+     last frame. One file, no CDN: the tokens are SYSTEM.md's (website/tokens.css), copied in. -->
+<style>
+:root {
+  --color-subtle: #F5F5F5;
+  --color-text-strong: #0A0A0A;
+  --color-text: #525252;
+  --color-success: #15803D;
+  --hairline: rgb(10 10 10 / 0.1);
+  --bar: #E8E8E8;
+  --font-display: "Inter Tight", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #FFFFFF; color: var(--color-text-strong); font: 400 14px/20px var(--font-body); -webkit-font-smoothing: antialiased; }
+body { padding: 24px; display: grid; justify-items: center; gap: 16px; }
+
+/* The stage: the website's media frame (SYSTEM.md "Parts"), the window bleeding off right and bottom. */
+.stage { position: relative; width: min(720px, 100%); aspect-ratio: 720 / 400; background: var(--color-subtle); border-radius: 16px; overflow: hidden; }
+.win {
+  position: absolute; left: 48px; top: 48px; width: 760px; height: 420px;
+  background: #FFFFFF; border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--hairline), 0 24px 48px -24px rgb(10 10 10 / 0.18), 0 8px 16px -12px rgb(10 10 10 / 0.1);
+}
+.bar { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px 0 20px; box-shadow: inset 0 -1px 0 var(--hairline); }
+.app { font: 600 15px/20px var(--font-body); }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; font: 500 12px/16px var(--font-body); color: var(--color-text); box-shadow: inset 0 0 0 1px var(--hairline); }
+.pill i { width: 6px; height: 6px; border-radius: 50%; background: #BDBDBD; transition: background-color 200ms ease; }
+.is-live .pill i { background: var(--color-success); }
+.pill .word { display: grid; }
+.pill .word span { grid-area: 1 / 1; transition: opacity 200ms ease, transform 200ms var(--ease); }
+.pill .live, .btn .done { opacity: 0; transform: translateY(4px); }
+.is-live .pill .draft, .is-live .btn .go { opacity: 0; transform: translateY(-4px); }
+.is-live .pill .live, .is-live .btn .done { opacity: 1; transform: none; }
+.spacer { flex: 1; }
+.btn { display: grid; height: 32px; padding: 0 14px; border-radius: 999px; background: var(--color-text-strong); color: #FFFFFF; font: 500 13px/32px var(--font-body); transition: transform 160ms var(--ease); }
+.btn span { grid-area: 1 / 1; text-align: center; transition: opacity 200ms ease, transform 200ms var(--ease); }
+.is-pressed .btn { transform: scale(0.97); }
+
+.body { display: grid; grid-template-columns: 208px 1fr; height: calc(100% - 56px); }
+.steps { list-style: none; margin: 0; padding: 16px 12px; display: grid; align-content: start; gap: 4px; box-shadow: inset -1px 0 0 var(--hairline); }
+.step { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 8px; border-radius: 8px; font: 500 14px/20px var(--font-body); color: var(--color-text); }
+.step .n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 600 12px/1 var(--font-body); box-shadow: inset 0 0 0 1px #D4D4D4; color: var(--color-text); }
+.step.done .n { background: var(--color-text-strong); color: #FFFFFF; box-shadow: none; }
+.step.now { background: var(--color-subtle); color: var(--color-text-strong); }
+.step.now .n { box-shadow: inset 0 0 0 1.5px var(--color-text-strong); color: var(--color-text-strong); }
+
+.preview { padding: 24px; display: grid; align-content: start; gap: 12px; }
+.addr { height: 0; overflow: hidden; font: 500 13px/20px var(--font-body); color: var(--color-text); transition: height 240ms var(--ease), opacity 200ms ease; opacity: 0; }
+.is-live .addr { height: 20px; opacity: 1; }
+.card { border-radius: 12px; padding: 16px; box-shadow: inset 0 0 0 1px var(--hairline); display: grid; gap: 10px; }
+.b { height: 8px; border-radius: 4px; background: var(--bar); }
+.b.h { height: 12px; background: #D9D9D9; }
+
+.replay { font: 500 14px/20px var(--font-body); color: var(--color-text-strong); background: #FFFFFF; border: 0; height: 40px; padding: 0 16px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--hairline); cursor: pointer; transition: transform 160ms var(--ease); }
+.replay:active { transform: scale(0.97); }
+
+/* Compact (a phone column): a second design, not a squeeze. The steps go; the beat stays whole. */
+@media (max-width: 600px) {
+  body { padding: 16px; }
+  .stage { aspect-ratio: 358 / 300; }
+  .win { left: 16px; top: 24px; width: calc(100% - 16px); }
+  .body { grid-template-columns: 1fr; }
+  .steps { display: none; }
+  .app { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="stage" role="img" aria-label="The builder: Campaign email, published and live at the client's address">
+  <div class="win is-live" data-win>
+    <div class="bar">
+      <span class="app">Campaign email</span>
+      <span class="pill"><i></i><span class="word"><span class="draft">Draft</span><span class="live">Live</span></span></span>
+      <span class="spacer"></span>
+      <span class="btn"><span class="go">Publish</span><span class="done">Published</span></span>
+    </div>
+    <div class="body">
+      <ol class="steps">
+        <li class="step done"><span class="n">1</span>Brief</li>
+        <li class="step done"><span class="n">2</span>Assets</li>
+        <li class="step done"><span class="n">3</span>Compose</li>
+        <li class="step now"><span class="n">4</span>Review</li>
+      </ol>
+      <div class="preview">
+        <div class="addr">[client].enterpriseaigroup.com</div>
+        <div class="card"><span class="b h" style="width:52%"></span><span class="b" style="width:88%"></span><span class="b" style="width:70%"></span></div>
+        <div class="card"><span class="b h" style="width:38%"></span><span class="b" style="width:80%"></span><span class="b" style="width:61%"></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<button type="button" class="replay" data-replay>Play the beat</button>
+<script>
+// One beat, played on request: Draft, press Publish, then Published and Live (the poster).
+// Reduced motion: the poster only, no beat.
+const win = document.querySelector('[data-win]')
+const btn = document.querySelector('[data-replay]')
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+if (still) btn.hidden = true
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+let playing = false
+btn.addEventListener('click', async () => {
+  if (playing) return
+  playing = true
+  win.classList.remove('is-live')
+  await wait(900)
+  win.classList.add('is-pressed')
+  await wait(160)
+  win.classList.remove('is-pressed')
+  win.classList.add('is-live')
+  playing = false
+})
+</script>
+</body>
+</html>
