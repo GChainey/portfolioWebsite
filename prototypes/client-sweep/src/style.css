@@ -192,3 +192,6 @@ html, body { margin: 0; background: #fff; color: #181818; font: 15px/22px Geist,
 .capture .page { width: auto; margin: 0; padding: 0; gap: 0; }
 .capture .mat { background: none; padding: 0; border-radius: 0; }
 .capture .frame { border-radius: 0; box-shadow: none; }
+
+/* ?embed=1: the portfolio iframe (880 × 550), no surround and no page margin */
+.embed, .embed body { margin: 0; background: transparent; overflow: hidden; }

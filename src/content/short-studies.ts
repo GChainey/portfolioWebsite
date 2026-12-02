@@ -42,25 +42,112 @@ export const STUDIES: Study[] = [
     slug: 'website',
     label: 'An agent-built website',
     meta: 'Enterprise AI, 2026',
-    role: 'Wrote the brand files, designed the site with agents, ran the tests',
+    role: 'Wrote the brand files, made the site and assets with agents',
     lead: 'Our brand, written as files agents build from.',
-    rest: 'Then a website explored with models, refined into the brand and tested.',
-    rows: [['Status', 'Released'], ['Impact', 'Recently released, so still to come'], ['Got the message', '2 of 5, then 5 of 7']],
+    rest: 'Then a website, social posts and illustrations, made with agents.',
+    rows: [['Got the message', '2 of 5 people, then 5 of 7']],
     blocks: [
+      // The released site, live (public/case-studies/html-brand-website/site, remix 24): laid out at desktop width and
+      // scaled to the column, so it can be clicked and scrolled (Gareth, 2026-12-02)
+      { moment: { live: `${SITE}/site/index.html`, ratio: 16 / 10, design: 1280, title: 'The released Enterprise AI site, live', mat: true }, line: 'The released site. Click in and scroll.' },
+      { lead: 'One brand, written for people and for agents.', rest: 'Marketing wrote the voice. I put it in Markdown, so agents build from the rules they read.' },
+      // The brand hub (prototypes repo, brand/guidelines): the Human door, then the Agent door (scripts/replays/website.mjs)
+      { moment: { replay: '/replays/website/brand-hub.json' }, line: 'The guidelines: a guide for people, a kit for agents.' },
+      // The kit as an agent gets it, in a Finder (the Little Plains way, "The HTML Brand"): finder/kit.html over
+      // brand-kit-2026/, a copy of the prototypes repo's brand/guidelines/atomic (Dec 2026)
+      { moment: { live: `${SITE}/finder/kit.html?theme=light`, ratio: 16 / 10, design: 1120, title: 'The brand kit in a Finder window: a human folder and an agent folder of Markdown', mat: true }, line: 'The same brand as files: one folder for people, one for agents. Click through it.' },
+      { lead: 'Models to explore.', rest: 'Agents built the first version from one line, “Build once. Sell to many.”, the same day.' },
+      { moment: { replay: '/replays/website/first-prototype.json', region: { x: 128, y: 10, width: 1184, height: 726 } }, line: 'Type in a client and the app is built for them: Nike, then Apple and CommBank.' },
       {
-        lead: 'Inputs, not outputs.',
-        rest: 'After Emmett Shine of Little Plains.',
-        body: 'People do the thinking at the start and the judgement at the end, and agents fill in the middle. So marketing and sales wrote the voice, I put it into the brand as Markdown, and agents built from that.',
+        moment: {
+          carousel: [
+        { src: `${SITE}/remixes/01.webp`, href: `${SITE}/site/sell-to-many/remix/01-refined/index.html`, title: 'Refined', note: 'The next thing to ship' },
+        { src: `${SITE}/remixes/02.webp`, href: `${SITE}/site/sell-to-many/remix/02-night/index.html`, title: 'Night', note: 'A beam repaints the app' },
+        { src: `${SITE}/remixes/03.webp`, href: `${SITE}/site/sell-to-many/remix/03-multiplier/index.html`, title: 'Multiplier', note: 'The maths as a spectacle' },
+        { src: `${SITE}/remixes/04.webp`, href: `${SITE}/site/sell-to-many/remix/04-shapeshifter/index.html`, title: 'Shapeshifter', note: 'The site is the demo' },
+        { src: `${SITE}/remixes/05.webp`, href: `${SITE}/site/sell-to-many/remix/05-factory/index.html`, title: 'Factory', note: 'Full 3D brand presses' },
+        { src: `${SITE}/remixes/07.webp`, href: `${SITE}/site/sell-to-many/remix/07-split/index.html`, title: 'Split brain', note: 'Maker and client, side by side' },
+        { src: `${SITE}/remixes/08.webp`, href: `${SITE}/site/sell-to-many/remix/08-infinite/index.html`, title: 'Infinite zoom', note: 'Scrolling is zooming' },
+        { src: `${SITE}/remixes/09.webp`, href: `${SITE}/site/sell-to-many/remix/09-desktop/index.html`, title: 'EAI OS', note: 'The site is an operating system' },
+        { src: `${SITE}/remixes/10.webp`, href: `${SITE}/site/sell-to-many/remix/10-liquid/index.html`, title: 'Liquid brand', note: 'Two liquids that never mix' },
+        { src: `${SITE}/remixes/11.webp`, href: `${SITE}/site/sell-to-many/remix/11-tycoon/index.html`, title: 'Tycoon', note: 'The pitch as a game' },
+          ],
+          ratio: 16 / 10,
+        },
+        line: 'Then the models made ten versions of it in a day, each louder than the last. Open any to use it.',
       },
-      { moment: { replay: '/replays/website/first-prototype.json', region: { x: 128, y: 10, width: 1184, height: 726 } }, line: 'The first prototype: built for Nike, then re-skinned for Apple and CommBank.' },
-      { lead: 'Models to explore.', rest: 'Ten versions in a day, from one tagline, the best ideas kept.' },
-      { moment: { stills: [`${SITE}/remixes/00.webp`, `${SITE}/remixes/05.webp`, `${SITE}/remixes/09.webp`, `${SITE}/remixes/13.webp`] }, line: 'Four of the ten.' },
+      { lead: 'What we kept.', rest: 'Most were too much to ship. Four had one idea worth keeping.' },
       {
-        lead: 'Refined into the brand, then tested.',
-        rest: 'Could people say the message back?',
-        rows: [['Got the offer', '2 of 5, then 5 of 7'], ['Explained Gofer', '0, then 4'], ['Median interest, out of 5', '3, then 4']],
+        moment: {
+          stills: [
+            { src: `${SITE}/remixes/03.webp`, title: 'Multiplier.', note: 'The calculator: what one build earns.' },
+            { src: `${SITE}/remixes/04.webp`, title: 'Shapeshifter.', note: 'The branding: name a company, the page wears it.' },
+            { src: `${SITE}/remixes/01.webp`, title: 'Refined.', note: 'The calm layout.' },
+            { src: `${SITE}/remixes/12.webp`, title: 'Shell intro.', note: 'The prompt box first.' },
+          ],
+        },
+        line: 'The four the released site drew from.',
       },
-      { moment: { replay: '/replays/website/site.json' }, line: 'The released site, top to bottom.' },
+      {
+        lead: 'Then one design, released and tested.',
+        rest: 'The four ideas in one page, in our brand, tested with people until they could say the message back.',
+      },
+      // The released site again, played top to bottom (remix 24), before the marketing (Gareth, 2026-12-02)
+      { moment: { replay: '/replays/website/site.json' }, line: 'The final website.' },
+      // Future-track posts from the asset maker (brand/maker, l: 'drawing'): each approved line with a suggested Hand drawing.
+      // The Production posts (cyan marker) are out: Gareth, 2026-12-02, "that doesn't match our style"
+      { lead: 'The same human and agent system makes the marketing.', rest: 'Posts in every format, each approved line with its own Hand illustration.' },
+      {
+        moment: {
+          carousel: [
+        { src: `${SITE}/brand/posts/01.webp` },
+        { src: `${SITE}/brand/posts/02.webp` },
+        { src: `${SITE}/brand/posts/03.webp` },
+        { src: `${SITE}/brand/posts/04.webp` },
+        { src: `${SITE}/brand/posts/05.webp` },
+        { src: `${SITE}/brand/posts/06.webp` },
+        { src: `${SITE}/brand/posts/07.webp` },
+        { src: `${SITE}/brand/posts/08.webp` },
+        { src: `${SITE}/brand/posts/09.webp` },
+          ],
+          ratio: 1,
+          size: 'small',
+          bare: true,
+        },
+        line: 'The outcome: approved lines, drawn. Swipe through.',
+      },
+      // The rubric in the kit (agent/rubric.md, "Examples"): Gareth's notes on assets he judged, each now a check an
+      // agent runs on its own work before handing it over
+      {
+        lead: 'Every note became a rule.',
+        rest: 'I judged what the agents made. Each piece of feedback is now a check they run before handing anything over.',
+        rows: [
+          ['“Too noisy.”', 'One idea per asset'],
+          ['“The illustration doesn’t match the message.”', 'The drawing tells the line’s story'],
+          ['“There’s no padding.”', 'The line has room to breathe'],
+          ['“The illustration is too small.”', 'The drawing fills its space'],
+          ['“Needs much higher craft.”', 'No soft or blurry product shots'],
+        ],
+      },
+      // The stop-motion loops (prototypes brand/ink/motion, copied to brand/loops with an embed style)
+      { lead: 'Exploring the next evolution of the brand.', rest: 'The same illustrations, in stop motion.' },
+      {
+        moment: {
+          carousel: [
+        { live: `${SITE}/brand/loops/tangle-unwind.html`, title: 'A tangle, unwound' },
+        { live: `${SITE}/brand/loops/plug-live.html`, title: 'A plug, going live' },
+        { live: `${SITE}/brand/loops/key-swing.html`, title: 'A key, handed over' },
+        { live: `${SITE}/brand/loops/laptop-escape.html`, title: 'Off the laptop' },
+        { live: `${SITE}/brand/loops/box-tie.html`, title: 'A parcel, tied' },
+        { live: `${SITE}/brand/loops/copies-deal.html`, title: 'Copies, dealt out' },
+        { live: `${SITE}/brand/loops/window-headline.html`, title: 'A window, headlined' },
+        { live: `${SITE}/brand/loops/mark-boil.html`, title: 'The mark' },
+          ],
+          ratio: 1,
+          size: 'small',
+        },
+        line: 'Hand illustrations, moving.',
+      },
     ],
   },
   {
@@ -331,6 +418,5 @@ export const PUBLISHED: Record<string, string> = {
   seek: 'SEEK, fixing the funnel',
   bestpractice: 'Booking in two panels',
   'eai-setup': 'Setting up AI, start to finish',
-  configurator: 'Testing on live models',
   website: 'An agent-built website',
 }

@@ -1,0 +1,65 @@
+/* colors_and_type.css
+   Generated from brand/guidelines/brand.json on 2026-11-30. Don't edit here: edit brand.json and
+   BRAND.md ("Colour", "Type") in the prototypes repo, then run export_atomic.py.
+   Production is the default and the only track for public use. Future is exploration.
+   Replaced (see replaced.md): navy, the light blue-grey, the gradient, Warp, Archivo. */
+
+:root {
+  /* Production: the copy-led palette */
+  --eai-black: #000000;  /* The ground in Black mode (Production's dark); title cards */
+  --eai-white: #FFFFFF;  /* The ground in White mode; type and the wordmark in Black mode */
+  --eai-cyan: #5CE1FF;  /* The marker band behind one phrase, copy-led current version only */
+  --eai-lifted-ink: #2B2B2B;  /* The product panel on Black, Production only */
+  --eai-grey-1: #F7F7F7;
+  --eai-grey-2: #EBEBEB;
+  --eai-grey-3: #D9D9D9;
+  --eai-grey-4: #717171;
+  --eai-grey-5: #454545;
+  --eai-grey-6: #1B1B1B;
+
+  /* Future: the Hand palette (exploration, not for public use yet) */
+  --eai-ink: #1B1B1B;  /* Type and drawings on white and paper; the ground in Ink mode */
+  --eai-paper: #EEEBE4;  /* The ground in Paper mode; type and drawings in Ink mode; the panel in White and Ink */
+  --eai-stone: #DCD5C7;  /* The panel on paper */
+  --eai-warm-grey: #B3AEA5;  /* Small secondary text on ink (library sheets only) */
+
+  /* Type */
+  --eai-font-display: "Inter Tight", system-ui, sans-serif;
+  --eai-weight-display: 600;
+  --eai-tracking-huge: -0.035em;
+  --eai-leading-huge: 0.95;
+  --eai-tracking-beside: -0.04em;
+  --eai-leading-beside: 1;
+  --eai-font-body: "Inter", system-ui, sans-serif;  /* weights 400, 500, 600 */
+  --eai-font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --eai-weight-mono: 500;
+  --eai-tracking-label: 0.04em;
+  --eai-tracking-wordmark: -0.02em;  /* Future: lock-up B's name */
+}
+
+/* Modes: one per asset. --eai-ground, --eai-panel (behind a product shot), --eai-type. */
+[data-eai-mode="white"] {  /* White: Production, Future */
+  --eai-ground: #FFFFFF;
+  --eai-panel: #EEEBE4;
+  --eai-type: #1B1B1B;
+}
+[data-eai-track="production"][data-eai-mode="white"] { --eai-panel: #F7F7F7; }
+[data-eai-mode="paper"] {  /* Paper: Future */
+  --eai-ground: #EEEBE4;
+  --eai-panel: #DCD5C7;
+  --eai-type: #1B1B1B;
+}
+[data-eai-mode="ink"] {  /* Ink: Future */
+  --eai-ground: #1B1B1B;
+  --eai-panel: #EEEBE4;
+  --eai-type: #EEEBE4;
+}
+[data-eai-mode="black"] {  /* Black: Production */
+  --eai-ground: #000000;
+  --eai-panel: #2B2B2B;
+  --eai-type: #FFFFFF;
+}
+
+/* The marker (Production only): Cyan, under one phrase per piece, the approved line's landing
+   phrase (BRAND.md "What we say", the Marker column). On White a band behind the lower half of
+   the letters; on Black a band from the baseline down, under white letters. Never in Future. */
