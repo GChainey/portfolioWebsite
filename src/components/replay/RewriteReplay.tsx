@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { Copy, Redo, Sparkles, Undo, X } from 'lucide-react'
 import { DistortionWave } from 'distortion-waves'
+import { DistortionWaveMount } from '@/components/DistortionWaveMount'
 import { Caret, ReplayFrame, typeOut, useReplay } from './Replay'
 
 // The Daisy prototype's field editor, rebuilt in the page, replaying a real run: rough notes
@@ -77,37 +78,48 @@ export function RewriteReplay() {
           </div>
         </div>
         <div className="relative overflow-hidden rounded-md border border-zinc-200 bg-white" style={{ height: FIELD_H }}>
-          <DistortionWave
-            revealed={showCouncilCopy}
-            source={rewrite}
-            type="vertical"
-            palette="mono"
-            reducedMotion="system"
-            scale={0.65}
-            cornerRadius={6}
-            waveStyle={{ amplitude: 0.85 }}
-            style={{ width: '100%', height: '100%', background: '#fff' }}
-            overlay={
-              busy ? (
-                <div
-                  className="absolute inset-0 z-[1] pointer-events-none"
-                  style={{
-                    background: 'linear-gradient(90deg, transparent, rgba(147,51,234,.15), rgba(147,51,234,.25), rgba(147,51,234,.15), transparent)',
-                    backgroundSize: '1200px 100%',
-                    animation: 'replay-shimmer 2s ease-in-out infinite',
-                  }}
-                />
-              ) : undefined
+          <DistortionWaveMount
+            fallback={
+              <div className={fieldClass}>
+                {showCouncilCopy ? REWRITTEN : beforeCopy ?? (
+                  <span className="text-zinc-400">Empty field - type here or use chat to add content</span>
+                )}
+                {typing && <Caret />}
+              </div>
             }
-            revealedContent={<div className={fieldClass}>{REWRITTEN}</div>}
           >
-            <div className={fieldClass}>
-              {beforeCopy ?? (
-                <span className="text-zinc-400">Empty field - type here or use chat to add content</span>
-              )}
-              {typing && <Caret />}
-            </div>
-          </DistortionWave>
+            <DistortionWave
+              revealed={showCouncilCopy}
+              source={rewrite}
+              type="vertical"
+              palette="mono"
+              reducedMotion="system"
+              scale={0.65}
+              cornerRadius={6}
+              waveStyle={{ amplitude: 0.85 }}
+              style={{ width: '100%', height: '100%', background: '#fff' }}
+              overlay={
+                busy ? (
+                  <div
+                    className="absolute inset-0 z-[1] pointer-events-none"
+                    style={{
+                      background: 'linear-gradient(90deg, transparent, rgba(147,51,234,.15), rgba(147,51,234,.25), rgba(147,51,234,.15), transparent)',
+                      backgroundSize: '1200px 100%',
+                      animation: 'replay-shimmer 2s ease-in-out infinite',
+                    }}
+                  />
+                ) : undefined
+              }
+              revealedContent={<div className={fieldClass}>{REWRITTEN}</div>}
+            >
+              <div className={fieldClass}>
+                {beforeCopy ?? (
+                  <span className="text-zinc-400">Empty field - type here or use chat to add content</span>
+                )}
+                {typing && <Caret />}
+              </div>
+            </DistortionWave>
+          </DistortionWaveMount>
         </div>
       </div>
     </ReplayFrame>

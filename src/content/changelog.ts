@@ -23,6 +23,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Added distortion-waves (MIT); Rewrite replay waves from the Rewrite control when notes become council wording (undo/redo replay the wave)',
       'RFP before/now comparison: ComparisonWave with mono palette; tap Now or scroll-in once; prefers-reduced-motion keeps side-by-side layout',
       'Wave is gated to projectId rfp; every other case study comparison stays the original two-column layout',
+      'DistortionWaveMount defers the library until after hydration so next/style tags do not mismatch',
     ],
     aiTools: ['Cursor'],
     branch: 'cursor/distortion-waves-comparison-170b',

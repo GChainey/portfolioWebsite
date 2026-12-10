@@ -1,7 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { DistortionWave } from 'distortion-waves'
+import { DistortionWaveMount } from '@/components/DistortionWaveMount'
 
 type Side = { label: string; lines: string[]; now: boolean }
 
@@ -19,6 +20,35 @@ function ComparisonCard({ label, lines, now }: Side) {
           </li>
         ))}
       </ul>
+    </div>
+  )
+}
+
+function WaveToggle({
+  buttonRef,
+  revealed,
+  beforeLabel,
+  afterLabel,
+  onToggle,
+}: {
+  buttonRef: RefObject<HTMLButtonElement>
+  revealed: boolean
+  beforeLabel: string
+  afterLabel: string
+  onToggle: () => void
+}) {
+  return (
+    <div className="pointer-events-none flex justify-center p-4">
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={onToggle}
+        className="pointer-events-auto rounded-full border border-border bg-background px-4 py-2 text-sm font-medium text-foreground shadow-sm transition-colors hover:border-accent hover:text-accent"
+        aria-pressed={revealed}
+        aria-label={revealed ? `Show ${beforeLabel}` : `Show ${afterLabel}`}
+      >
+        {revealed ? beforeLabel : afterLabel}
+      </button>
     </div>
   )
 }
@@ -65,6 +95,14 @@ export function ComparisonWave({
     return () => io.disconnect()
   }, [reduceMotion])
 
+  const toggleProps = {
+    buttonRef,
+    revealed,
+    beforeLabel,
+    afterLabel,
+    onToggle: toggle,
+  }
+
   if (reduceMotion) {
     return (
       <div ref={containerRef} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -74,40 +112,40 @@ export function ComparisonWave({
     )
   }
 
+  const staticView = (
+    <>
+      <ComparisonCard {...(revealed ? after : before)} />
+      <WaveToggle {...toggleProps} />
+    </>
+  )
+
   return (
     <div ref={containerRef} className="relative">
-      <DistortionWave
-        revealed={revealed}
-        type="vertical"
-        source={buttonRef}
-        palette="mono"
-        cornerRadius={16}
-        reducedMotion="system"
-        onFinish={setRevealed}
-        style={{
-          width: '100%',
-          borderRadius: 16,
-          overflow: 'hidden',
-          background: 'var(--background)',
-        }}
-        overlay={
-          <div className="pointer-events-none flex justify-center p-4">
-            <button
-              ref={buttonRef}
-              type="button"
-              onClick={toggle}
-              className="pointer-events-auto rounded-full border border-border bg-background px-4 py-2 text-sm font-medium text-foreground shadow-sm transition-colors hover:border-accent hover:text-accent"
-              aria-pressed={revealed}
-              aria-label={revealed ? `Show ${beforeLabel}` : `Show ${afterLabel}`}
-            >
-              {revealed ? beforeLabel : afterLabel}
-            </button>
-          </div>
-        }
-        revealedContent={<ComparisonCard {...after} />}
-      >
-        <ComparisonCard {...before} />
-      </DistortionWave>
+      <DistortionWaveMount fallback={staticView}>
+        <DistortionWave
+          revealed={revealed}
+          type="vertical"
+          source={buttonRef}
+          palette="mono"
+          cornerRadius={16}
+          reducedMotion="system"
+          onFinish={setRevealed}
+          style={{
+            width: '100%',
+            borderRadius: 16,
+            overflow: 'hidden',
+            background: 'var(--background)',
+          }}
+          overlay={
+            <div className="pointer-events-none flex justify-center p-4">
+              <WaveToggle {...toggleProps} />
+            </div>
+          }
+          revealedContent={<ComparisonCard {...after} />}
+        >
+          <ComparisonCard {...before} />
+        </DistortionWave>
+      </DistortionWaveMount>
     </div>
   )
 }
