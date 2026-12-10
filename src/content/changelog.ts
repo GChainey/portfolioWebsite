@@ -14,6 +14,20 @@ export interface ChangelogEntry {
 // Changelog entries - newest first
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '3.19.1',
+    date: '2026-12-10',
+    title: 'Distortion wave on RFP before/now copy',
+    description:
+      'On the RFP case study only, Jakub Antalik’s distortion-waves library carries rough notes into council-standard copy in the Rewrite replay and in the before/now block under “AI features that really answer”.',
+    changes: [
+      'Added distortion-waves (MIT); Rewrite replay waves from the Rewrite control when notes become council wording (undo/redo replay the wave)',
+      'RFP before/now comparison: ComparisonWave with mono palette; tap Now or scroll-in once; prefers-reduced-motion keeps side-by-side layout',
+      'Wave is gated to projectId rfp; every other case study comparison stays the original two-column layout',
+    ],
+    aiTools: ['Cursor'],
+    branch: 'cursor/distortion-waves-comparison-170b',
+  },
+  {
     version: '3.19.0',
     date: '2026-12-02',
     title: 'RFP and website studies, told in the product',

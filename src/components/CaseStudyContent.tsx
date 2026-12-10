@@ -17,6 +17,7 @@ import { RfpLetter } from '@/components/stageshow/RfpLetter'
 import { FramedMedia, clipGeometry } from '@/components/ClipFrame'
 import { FrameDialog } from '@/components/FrameDialog'
 import { ArrowUpRight } from 'lucide-react'
+import { ComparisonWave } from '@/components/ComparisonWave'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const componentRegistry: Record<string, React.ComponentType<any>> = {
@@ -35,6 +36,8 @@ export const componentRegistry: Record<string, React.ComponentType<any>> = {
 
 interface CaseStudyContentProps {
   blocks: ContentBlock[]
+  /** When set, RFP-only motion (e.g. distortion wave on flagged comparisons) is enabled. */
+  projectId?: string
 }
 
 
@@ -156,7 +159,7 @@ function withLinks(text: string): React.ReactNode {
 // of the body size, not of each element's own (a heading's em is bigger)
 const READ = 'mx-auto w-full max-w-[calc(var(--typeset-size)*37)]'
 
-export function CaseStudyContent({ blocks }: CaseStudyContentProps) {
+export function CaseStudyContent({ blocks, projectId }: CaseStudyContentProps) {
   return (
     <div className="typeset typeset-article">
       {blocks.map((block, index) => {
@@ -222,26 +225,34 @@ export function CaseStudyContent({ blocks }: CaseStudyContentProps) {
           const sides = [
             { label: block.beforeLabel ?? 'Before', lines: [block.before].flat(), now: false },
             { label: block.afterLabel ?? 'Now', lines: [block.after].flat(), now: true },
-          ]
+          ] as const
+          const beforeLabel = block.beforeLabel ?? 'Before'
+          const afterLabel = block.afterLabel ?? 'Now'
           return (
             <div
               key={index}
-              className={`not-typeset ${READ} my-8 grid grid-cols-1 gap-3 sm:grid-cols-2`}
+              className={`not-typeset ${READ} my-8`}
             >
-              {sides.map(({ label, lines, now }) => (
-                <div
-                  key={label}
-                  className={`rounded-2xl p-5 ${now ? '' : 'border border-border'}`}
-                  style={now ? { background: 'var(--mat, #EEF0F3)' } : undefined}
-                >
-                  <p className={`mb-3 text-sm font-medium ${now ? 'text-foreground' : 'text-muted'}`}>{label}</p>
-                  <ul className="space-y-2">
-                    {lines.map((line) => (
-                      <li key={line} className={`text-[15px] leading-[23px] ${now ? 'text-foreground' : 'text-muted'}`}>{line}</li>
-                    ))}
-                  </ul>
+              {projectId === 'rfp' && block.wave ? (
+                <ComparisonWave beforeLabel={beforeLabel} afterLabel={afterLabel} sides={[sides[0], sides[1]]} />
+              ) : (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {sides.map(({ label, lines, now }) => (
+                    <div
+                      key={label}
+                      className={`rounded-2xl p-5 ${now ? '' : 'border border-border'}`}
+                      style={now ? { background: 'var(--mat, #EEF0F3)' } : undefined}
+                    >
+                      <p className={`mb-3 text-sm font-medium ${now ? 'text-foreground' : 'text-muted'}`}>{label}</p>
+                      <ul className="space-y-2">
+                        {lines.map((line) => (
+                          <li key={line} className={`text-[15px] leading-[23px] ${now ? 'text-foreground' : 'text-muted'}`}>{line}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
           )
         }
