@@ -2,13 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { EB_Garamond, Cormorant_Garamond, Noto_Sans_Ogham } from 'next/font/google'
 import { LensDistortion } from '@paper-design/shaders-react'
 import s from './WhyteLens.module.css'
-
-const garamond = EB_Garamond({ subsets: ['latin'], weight: ['400', '500'], style: ['normal', 'italic'], display: 'swap' })
-const cormorant = Cormorant_Garamond({ subsets: ['latin'], weight: ['300', '500'], style: ['normal', 'italic'], display: 'swap' })
-const ogham = Noto_Sans_Ogham({ subsets: ['ogham'], weight: '400', display: 'swap' })
+import { whyteCormorant as cormorant, whyteGaramond as garamond, whyteOgham as ogham } from './whyte-fonts'
 const GILL = '"Gill Sans", "Gill Sans MT", "Seravek", sans-serif'
 
 // Morning light through stained glass on a wall: the image under the lens in Paper

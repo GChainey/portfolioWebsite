@@ -43,6 +43,8 @@ export interface ComparisonBlock {
   after: string | string[]
   beforeLabel?: string // Defaults to 'Before'
   afterLabel?: string // Defaults to 'Now'
+  /** Distortion wave carries before copy into after (tap or first scroll-in). */
+  wave?: boolean
 }
 
 export interface TableBlock {
@@ -1802,6 +1804,7 @@ export const projects: Project[] = [
         type: 'comparison',
         before: 'A linear click-through with replies written in advance.',
         after: 'A real LLM connected to the prototype. It rewrites your rough bullet points, live, into the standard that council writes them in, and answers your own questions about a document in context.',
+        wave: true,
       },
 
       { type: 'heading', level: 3, content: '3. From council scale to state scale' },

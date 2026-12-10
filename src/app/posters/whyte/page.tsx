@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Header } from '@/components/Header'
 import { WhyteLens } from '@/components/posters/WhyteLens'
+import { whyteCormorant, whyteGaramond, whyteOgham } from '@/components/posters/whyte-fonts'
 
 export const metadata: Metadata = {
   title: 'What to Remember When Waking · poster study',
@@ -15,7 +16,9 @@ export default function WhytePosterPage({ searchParams }: { searchParams: Record
   return (
     <>
       {!bare && <Header showBack />}
-      <WhyteLens />
+      <div className={`${whyteGaramond.className} ${whyteCormorant.className} ${whyteOgham.className}`}>
+        <WhyteLens />
+      </div>
     </>
   )
 }

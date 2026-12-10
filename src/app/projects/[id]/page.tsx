@@ -524,7 +524,7 @@ ${articleText(project.content).slice(0, TLDR_ARTICLE_CHARS)}
                       </div>
                     </div>
                   ) : (
-                    <CaseStudyContent blocks={project.content} />
+                    <CaseStudyContent blocks={project.content} projectId={project.id} />
                   )}
                 </>
               )}
