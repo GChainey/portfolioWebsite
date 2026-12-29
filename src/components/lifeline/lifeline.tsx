@@ -32,7 +32,16 @@ export function Lifeline(props: LifelineProps) {
   }, [])
 
   if (isMobile === null) {
-    return <div className="invisible h-full" aria-hidden="true" />
+    return (
+      <div
+        className={cn(
+          "invisible",
+          props.mode === "embed" ? "h-full" : "min-h-screen",
+          props.className,
+        )}
+        aria-hidden="true"
+      />
+    )
   }
 
   if (isMobile) {

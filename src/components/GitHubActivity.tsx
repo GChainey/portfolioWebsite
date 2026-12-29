@@ -108,9 +108,46 @@ export function GitHubActivity() {
 
   if (loading) {
     return (
-      <div className="p-6 animate-pulse">
-        <div className="h-4 bg-border rounded w-1/3 mb-4" />
-        <div className="h-20 bg-border rounded" />
+      <div className="h-full flex flex-col animate-pulse">
+        {/* Header skeleton */}
+        <div className="p-4 border-b border-border">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-border shrink-0" />
+            <div className="space-y-2 flex-1">
+              <div className="h-4 bg-border rounded w-32" />
+              <div className="h-3.5 bg-border rounded w-24" />
+            </div>
+          </div>
+        </div>
+
+        {/* Contribution graph skeleton */}
+        <div className="p-4 border-b border-border">
+          <div className="h-3 bg-border rounded w-20 mb-3" />
+          <div className="h-[96px] bg-border/60 rounded w-[166px]" />
+        </div>
+
+        {/* Recent activity skeleton */}
+        <div className="flex-1 overflow-hidden">
+          <div className="p-4 pb-2">
+            <div className="h-3 bg-border rounded w-24" />
+          </div>
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="px-4 py-3 border-b border-border space-y-2">
+              <div className="h-3.5 bg-border rounded w-3/4" />
+              <div className="h-3 bg-border/70 rounded w-16" />
+            </div>
+          ))}
+        </div>
+
+        {/* Stats footer skeleton */}
+        <div className="grid grid-cols-3 border-t border-border">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className={`p-3 flex flex-col items-center gap-1.5 ${i < 2 ? 'border-r border-border' : ''}`}>
+              <div className="h-5 bg-border rounded w-8" />
+              <div className="h-3 bg-border/70 rounded w-12" />
+            </div>
+          ))}
+        </div>
       </div>
     )
   }

@@ -28,8 +28,11 @@ export function PenflowSignature({ className = '' }: PenflowSignatureProps) {
     if (fg) setColor(fg)
   }, [resolvedMode])
 
+  // Matches Penflow's canvas height formula: max(size * lineHeight + size * 0.28 * 1.35, size * 1.7)
+  const reservedHeight = Math.ceil(flags.signatureSize * (1.8 + 0.28 * 1.35))
+
   return (
-    <div ref={ref} className={className}>
+    <div ref={ref} className={className} style={{ minHeight: reservedHeight }}>
       {isInView && (
         <Penflow
           text="Gareth Chainey"

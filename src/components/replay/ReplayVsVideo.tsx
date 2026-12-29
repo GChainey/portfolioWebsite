@@ -66,7 +66,7 @@ function Segments<T extends string | number>({ items, value, onChange, label }: 
         <button
           key={String(it.id)}
           onClick={() => onChange(it.id)}
-          className={`rounded-full px-3.5 py-1.5 text-sm tabular-nums transition-all ${value === it.id ? 'bg-foreground font-medium text-background' : 'text-muted hover:text-foreground'}`}
+          className={`rounded-full px-3.5 py-1.5 text-sm font-medium tabular-nums transition-all ${value === it.id ? 'bg-foreground text-background' : 'text-muted hover:text-foreground'}`}
         >
           {it.label}
         </button>

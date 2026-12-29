@@ -10,6 +10,10 @@ interface ImageGridItem {
   note?: string
   // A live prototype behind the picture: clicking opens it in a dialog to use
   live?: string
+  // Natural pixel dimensions (or explicit aspectRatio) so fit="natural" reserves height before decode
+  width?: number
+  height?: number
+  aspectRatio?: string
 }
 
 interface ImageGridProps {
@@ -31,12 +35,22 @@ export function ImageGrid({ items, columns = 3, fit = 'cover' }: ImageGridProps)
     <figure className="my-8 not-prose">
       <div className={`grid grid-cols-2 ${COLS[columns]} gap-3 sm:gap-4 ${fit === 'natural' ? 'items-end' : ''}`}>
         {items.map((item) => {
+          const naturalRatio = fit === 'natural'
+            ? item.aspectRatio ?? (item.width && item.height ? `${item.width} / ${item.height}` : undefined)
+            : undefined
           const picture = (
-            <div className={`relative overflow-hidden rounded-lg border border-border bg-white shadow-sm transition-colors ${fit === 'cover' ? 'aspect-[16/10]' : ''} ${item.live ? 'group-hover:border-accent' : ''}`}>
+            <div
+              className={`relative overflow-hidden rounded-lg border border-border bg-white shadow-sm transition-colors ${fit === 'cover' ? 'aspect-[16/10]' : ''} ${item.live ? 'group-hover:border-accent' : ''}`}
+              style={naturalRatio ? { aspectRatio: naturalRatio } : undefined}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={item.src}
                 alt={item.title}
+                width={item.width}
+                height={item.height}
                 loading="lazy"
+                style={naturalRatio ? { aspectRatio: naturalRatio } : undefined}
                 className={`block w-full ${fit === 'cover' ? 'h-full object-cover object-top' : 'h-auto'} ${item.live ? 'group-hover:scale-[1.03] transition-transform duration-500' : ''}`}
               />
               {item.live && (

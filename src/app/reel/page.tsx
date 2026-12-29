@@ -35,7 +35,7 @@ export default function ReelPage() {
             <div className="flex items-center gap-3">
               <div className="flex bg-border/40 rounded-full p-0.5">
                 {CUTS.map((c) => (
-                  <button key={c} onClick={() => play(c)} aria-pressed={cut === c} className={`px-4 py-1.5 text-sm rounded-full transition-colors tabular-nums ${cut === c ? 'bg-foreground text-background font-medium' : 'text-muted hover:text-foreground'}`}>
+                  <button key={c} onClick={() => play(c)} aria-pressed={cut === c} className={`px-4 py-1.5 text-sm font-medium rounded-full transition-colors tabular-nums ${cut === c ? 'bg-foreground text-background' : 'text-muted hover:text-foreground'}`}>
                     {c}s
                   </button>
                 ))}

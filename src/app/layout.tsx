@@ -28,6 +28,11 @@ export const metadata: Metadata = {
   description: 'Gareth Chainey, an Aussie product designer in New York. I design by building: working prototypes, made with AI, that help small teams win big deals.',
 }
 
+// Applies URL-driven classes (html.v2, html.colour-lights) and homepage spacing CSS vars
+// (?sec=, ?intro=, ?cards=, ?w=) synchronously before first paint so static pages don't
+// reflow after hydration.
+const PREPAINT_SCRIPT = `(function(){try{var q=new URLSearchParams(location.search),r=document.documentElement,v=q.get('v'),v2=v==='2';if(v!=='1'&&v!=='2'&&${JSON.stringify(process.env.NODE_ENV === 'development')}){var s=localStorage.getItem('featureFlags');if(s){var f=JSON.parse(s);if(f.v2)v2=true;if(f.colourLights)r.classList.add('colour-lights');}}if(v2)r.classList.add('v2');var sp=[['sec','--sec',80,400],['intro','--intro',24,160],['cards','--cards',16,320],['w','--card-w',540,900]];for(var i=0;i<sp.length;i++){var k=sp[i];if(q.has(k[0])){var n=Number(q.get(k[0]));if(n>=k[2]&&n<=k[3])r.style.setProperty(k[1],n+'px');}}}catch(e){}})();`
+
 export default function RootLayout({
   children,
 }: {
@@ -36,6 +41,9 @@ export default function RootLayout({
   // Day mode and amber only: one opinionated look, no theme menu
   return (
     <html lang="en" className={`accent-amber ${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PREPAINT_SCRIPT }} />
+      </head>
       <body className={`${mono.variable} ${caveat.variable} antialiased`}>
         <ThemeProvider>
           <FeatureFlagProvider>

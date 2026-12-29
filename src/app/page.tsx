@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { ChevronDown } from 'lucide-react'
 import { GitHubContributions } from '@/components/GitHubContributions'
@@ -299,7 +299,12 @@ const SPACE = [
 type SpaceKey = (typeof SPACE)[number]['key']
 type Space = Record<SpaceKey, number>
 const SPACE_DEFAULT = Object.fromEntries(SPACE.map((k) => [k.key, k.value])) as Space
-const spaceVars = (v: Space) => Object.fromEntries(SPACE.map((k) => [k.css, `${v[k.key]}px`]))
+function applySpaceVars(v: Space) {
+  SPACE.forEach((k) => {
+    if (v[k.key] === k.value) document.documentElement.style.removeProperty(k.css)
+    else document.documentElement.style.setProperty(k.css, `${v[k.key]}px`)
+  })
+}
 function spaceFromUrl(): Space {
   const q = new URLSearchParams(window.location.search)
   return Object.fromEntries(SPACE.map((k) => {
@@ -311,14 +316,14 @@ function spaceFromUrl(): Space {
 // Dev server only: one panel, bottom left, to flip between the versions under review (the EAI line)
 // and tune the spacing. Each change is written to the URL, so a version can be shared
 type Review = { about: number }
-function ReviewPanel({ r, set, page }: { r: Review; set: (r: Review) => void; page: React.RefObject<HTMLDivElement> }) {
+function ReviewPanel({ r, set }: { r: Review; set: (r: Review) => void }) {
   const [open, setOpen] = useState(true)
   const [space, setSpace] = useState<Space>(SPACE_DEFAULT)
   useEffect(() => setSpace(spaceFromUrl()), [])
-  // Straight onto the page's style, then the URL: the page itself doesn't re-render while dragging
+  // Straight onto <html>'s style, then the URL: the page itself doesn't re-render while dragging
   const move = (next: Space) => {
     setSpace(next)
-    SPACE.forEach((k) => page.current?.style.setProperty(k.css, `${next[k.key]}px`))
+    applySpaceVars(next)
     const q = new URLSearchParams(window.location.search)
     SPACE.forEach((k) => next[k.key] === k.value ? q.delete(k.key) : q.set(k.key, String(next[k.key])))
     window.history.replaceState(null, '', `${window.location.pathname}${q.size ? `?${q}` : ''}`)
@@ -371,17 +376,20 @@ export default function Home() {
     return () => window.removeEventListener('scroll', keep)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const [copied, setCopied] = useState(false)
-  // Spacing: the live defaults, or the URL's (?sec= ?intro= ?cards= ?w=), as CSS variables on the page
-  const page = useRef<HTMLDivElement>(null)
-  const [space, setSpace] = useState<Space>(SPACE_DEFAULT)
-  useEffect(() => setSpace(spaceFromUrl()), [])
+  // Spacing vars (?sec= ?intro= ?cards= ?w=) are applied pre-paint by RootLayout's inline script
+  // on <html>; sync here too for client-side navigations.
+  useLayoutEffect(() => {
+    applySpaceVars(spaceFromUrl())
+  }, [])
   // The EAI line under review, set from the panel (dev server only) or the URL: ?about=1-5
   const [review, setReview] = useState<Review>({ about: 1 })
   const { about } = review
-  useEffect(() => {
+  useLayoutEffect(() => {
     const q = new URLSearchParams(window.location.search)
     const a = Number(q.get('about'))
-    setReview({ about: a >= 1 && a <= ABOUT.length ? a - 1 : 1 })
+    if (a >= 1 && a <= ABOUT.length && a - 1 !== 1) {
+      setReview({ about: a - 1 })
+    }
   }, [])
   const changeReview = (r: Review) => {
     setReview(r)
@@ -407,7 +415,7 @@ export default function Home() {
   const rise = (i: number) => ({ animationDelay: `${2.6 + i * 0.1}s` })
 
   return (
-    <div ref={page} className={`min-h-screen overflow-x-clip bg-white text-[15px] leading-[22px] ${intro ? '' : 'dr-still'}`} style={{ color: INK, ...spaceVars(space) } as React.CSSProperties}>
+    <div className={`min-h-screen overflow-x-clip bg-white text-[15px] leading-[22px] ${intro ? '' : 'dr-still'}`} style={{ color: INK }}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <main className="mx-auto flex max-w-[588px] flex-col px-6 pb-16 pt-16" style={{ gap: 'var(--sec)' }}>
         <header className="dr-fog flex items-start justify-between" style={fog}>
@@ -488,7 +496,7 @@ export default function Home() {
           <div className="flex gap-5"><Link href="/essays">Essays</Link><Link href="/cv">CV</Link><a href="https://x.com/garethchainey" target="_blank" rel="noopener noreferrer">X ↗</a><Link href="/changelog">Changelog</Link></div>
         </footer>
       </main>
-      <ReviewPanel r={review} set={changeReview} page={page} />
+      <ReviewPanel r={review} set={changeReview} />
     </div>
   )
 }
