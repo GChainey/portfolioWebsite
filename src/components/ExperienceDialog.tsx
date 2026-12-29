@@ -214,7 +214,15 @@ export function ExperienceDialog({ isOpen, onClose, initialCompanyId = 'enterpri
 
                         {project.heroImage ? (
                           <div className="mb-6 rounded-lg border border-border overflow-hidden bg-secondary">
-                            <img src={project.heroImage} alt={project.title} className="w-full h-auto" />
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={project.heroImage}
+                              alt={project.title}
+                              width={project.heroSize?.width}
+                              height={project.heroSize?.height}
+                              style={project.heroSize ? { aspectRatio: `${project.heroSize.width} / ${project.heroSize.height}` } : undefined}
+                              className="w-full h-auto"
+                            />
                           </div>
                         ) : (
                           <>

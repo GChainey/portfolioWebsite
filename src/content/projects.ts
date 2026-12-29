@@ -74,6 +74,7 @@ export interface Project {
   year: string
   heroImage?: string
   heroVideo?: string // Plays in place of the hero image, which becomes its poster
+  heroSize?: { width: number; height: number } // Natural pixel dimensions of the hero media so layout reserves exact height before decode
   heroFrame?: 'device' | 'grid' | 'reel' // device: the hero image is a device on a transparent background, and stands on the backdrop with no window. grid: the hero sits on the dotted canvas the live demos use, not the colour backdrop. reel: a sizzle reel with its own stage, in the window without a browser bar
   heroUrl?: string // For a hero reel: the address shown in the browser bar around it
   heroReplay?: string // A replay (/replays/... JSON) in place of the hero image, in the window with no browser bar
@@ -242,6 +243,7 @@ export const projects: Project[] = [
     year: '2026',
     featured: true,
     heroImage: '/essays/agentic-user-testing/cover.png',
+    heroSize: { width: 2500, height: 1000 },
     tags: ['AI', 'User Testing', 'Research', 'Essay'],
     content: [
       {
@@ -382,6 +384,7 @@ export const projects: Project[] = [
     year: '2026',
     heroImage: '/essays/wallbounce-dev-tools/cover.jpg',
     heroVideo: '/essays/wallbounce-dev-tools/reel.mp4',
+    heroSize: { width: 1600, height: 900 },
     heroFrame: 'grid',
     hideDescription: true,
     tags: ['AI', 'Creative Tools', 'Tooling', 'Prototyping', 'Essay'],
@@ -635,6 +638,7 @@ export const projects: Project[] = [
     year: '2026',
     heroImage: '/essays/balatro-opportunity-sizing/cover.jpg',
     heroVideo: '/essays/balatro-opportunity-sizing/reel.mp4',
+    heroSize: { width: 1440, height: 900 },
     heroFrame: 'reel',
     tags: ['AI', 'Product Strategy', 'Prototyping', 'Essay'],
     content: [
@@ -1423,6 +1427,7 @@ export const projects: Project[] = [
     category: 'Enterprise AI',
     year: '2026',
     heroImage: '/case-studies/eai-settings/hero.webp',
+    heroSize: { width: 1600, height: 1000 },
     companyId: 'enterpriseai',
     tags: ['AI', 'Enterprise', 'Information Architecture', 'Navigation', 'Prototyping'],
     content: [
@@ -1569,6 +1574,7 @@ export const projects: Project[] = [
     category: 'Enterprise AI',
     year: '2026',
     heroImage: '/case-studies/add-document/hero.webp',
+    heroSize: { width: 2284, height: 1626 },
     companyId: 'enterpriseai',
     tags: ['AI', 'Enterprise', 'Prototyping', 'State Machines', 'Claude Code'],
     content: [
@@ -1632,6 +1638,7 @@ export const projects: Project[] = [
     category: 'Enterprise AI',
     year: '2025',
     heroImage: '/case-studies/rfp/sizzle-poster.jpg', // a still for cards elsewhere; the page plays the reel
+    heroSize: { width: 2560, height: 1600 },
     // Titles say what each feature does in plain words; the notes narrate the clip, timed to it
     heroReel: [
       {
@@ -1955,6 +1962,7 @@ export const projects: Project[] = [
     // public/case-studies/html-brand-website/site, with its study tracker stubbed out. The brand kit beside it is brand_atomic_system/ from the same repo, opened
     // in a Finder prototype (finder/index.html); brand-book/ is the human PDF as page images.
     heroImage: '/case-studies/html-brand-website/site-hero.webp',
+    heroSize: { width: 1600, height: 1000 },
     heroReplay: '/replays/website/site.json',
     tags: ['AI', 'Brand', 'Website', 'HTML'],
     content: [
@@ -2056,8 +2064,8 @@ export const projects: Project[] = [
           columns: 2,
           fit: 'natural',
           items: [
-            { src: '/case-studies/html-brand-website/book-ads.webp', title: 'The brand book', note: 'Page 46, the paid display ads' },
-            { src: '/case-studies/html-brand-website/html-ads.webp', title: 'Redrawn in HTML', note: 'Bright grey, navy marks, cyan underline only' },
+            { src: '/case-studies/html-brand-website/book-ads.webp', title: 'The brand book', note: 'Page 46, the paid display ads', width: 1464, height: 784 },
+            { src: '/case-studies/html-brand-website/html-ads.webp', title: 'Redrawn in HTML', note: 'Bright grey, navy marks, cyan underline only', width: 1320, height: 644 },
           ],
         },
       },
@@ -2471,6 +2479,7 @@ export const projects: Project[] = [
     category: 'Product Design',
     year: '2024',
     heroImage: '/case-studies/seek-learning/hero.webp',
+    heroSize: { width: 2000, height: 1125 },
     heroFrame: 'device',
     companyId: 'seek',
     tags: ['Product Design', 'Experimentation', 'Conversion', 'B2C'],
@@ -2636,6 +2645,7 @@ export const projects: Project[] = [
     year: '2021',
     heroImage: '/case-studies/bestpractice-booking/hero.webp',
     heroVideo: '/case-studies/bestpractice-booking/final.mp4',
+    heroSize: { width: 1600, height: 986 },
     companyId: 'bestpractice',
     tags: ['SaaS', 'Healthcare', 'Interaction Design', 'Design Patterns'],
     content: [

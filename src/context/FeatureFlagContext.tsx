@@ -61,6 +61,7 @@ export function FeatureFlagProvider({ children }: { children: ReactNode }) {
   const [flags, setFlags] = useState<FeatureFlags>(defaultFlags)
   const [isDrawerOpen, setDrawerOpen] = useState(false)
   const [loaded, setLoaded] = useState(false)
+  const [paramsLoaded, setParamsLoaded] = useState(false)
   // ?panels=off or on, and ?v=2 or 1, for this visit only (not saved)
   const [panelsParam, setPanelsParam] = useState<boolean | null>(null)
   const [v2Param, setV2Param] = useState<boolean | null>(null)
@@ -97,6 +98,7 @@ export function FeatureFlagProvider({ children }: { children: ReactNode }) {
     if (fit === 'full' || fit === 'bleed' || fit === 'cards') { setFitParam(fit); if (!design) setDesignParam('horizontal') }
     // The narrow homepage is a version of the showcase, whatever design this browser last picked
     if (params.get('width') === 'narrow' && !design) setDesignParam('showcase')
+    setParamsLoaded(true)
   }, [pathname])
 
   // Save flags to localStorage when they change, once the stored ones are in (saving before that
@@ -109,15 +111,18 @@ export function FeatureFlagProvider({ children }: { children: ReactNode }) {
   // Only the list design has panel lines
   const shown = picked.homeDesign !== 'list' ? { ...picked, panels: false } : picked
 
-  // The simplified design is CSS on html.v2 (globals.css)
+  // The simplified design is CSS on html.v2 (globals.css). Wait until URL params and stored
+  // flags are read so the pre-paint inline script's class isn't stripped before hydration settles.
   useEffect(() => {
+    if (!loaded || !paramsLoaded) return
     document.documentElement.classList.toggle('v2', shown.v2)
-  }, [shown.v2])
+  }, [shown.v2, loaded, paramsLoaded])
 
   // Window buttons in colour, styled in globals.css
   useEffect(() => {
+    if (!loaded) return
     document.documentElement.classList.toggle('colour-lights', flags.colourLights)
-  }, [flags.colourLights])
+  }, [flags.colourLights, loaded])
 
   // Listen for Cmd+K
   useEffect(() => {

@@ -175,7 +175,7 @@ export function GitHubContributions({
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 text-sm text-muted mb-3 hover:text-foreground transition-colors"
         >
-          <span className="text-foreground font-medium">{total.toLocaleString()}</span> contributions in the last 12 months
+          <span className="text-foreground font-medium tabular-nums">{total.toLocaleString()}</span> contributions in the last 12 months
           <ExternalLink className="w-3 h-3" />
         </a>
       )}

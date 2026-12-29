@@ -52,12 +52,12 @@ const SCENES = {
   'eai-onward-answer': () => <EaiOnward mode="answer" />,
 }
 
-type Still = { src: string; title: string; note?: string }
+type Still = { src: string; title?: string; note?: string; width?: number; height?: number }
 // A slide: an image, or a live page (src or live), with an optional label; href opens the real thing
 type Slide = { src?: string; live?: string; title?: string; note?: string; href?: string }
 type Region = { x: number; y: number; width: number; height: number }
 export type Media =
-  | { replay: string; region?: Region; phone?: boolean; ground?: boolean } // an HTML replay, sharp at any size. phone: a phone-sized recording, shown in an iPhone on the grey (region crops off its own status bar). ground: the recording paints its own grey page, so it fills the shell with no white panel round it
+  | { replay: string; region?: Region; phone?: boolean; ground?: boolean; width?: number; height?: number } // an HTML replay, sharp at any size. phone: a phone-sized recording, shown in an iPhone on the grey (region crops off its own status bar). ground: the recording paints its own grey page, so it fills the shell with no white panel round it
   | { video: string; ratio: number; fill?: boolean; window?: boolean; poster?: string } // the pre-AI work, which only exists as video. Below 1, a phone; fill: the clip itself edge to edge, no device (a posted clip); window: a whole app, framed as a window on the grey (AppWindow). poster: shown until it plays, and instead of it for reduced motion; with a poster it plays only while on screen
   | { stills: (string | Still)[] } // a few stills side by side, two to a row; with a title (and note), labelled under each
   | { carousel: Slide[]; ratio: number; size?: 'large' | 'small'; bare?: boolean } // a row to swipe through: large shows one and a peek of the next, small two at a time. bare: each slide is its own picture (posts in mixed formats), standing on the grey with no card
@@ -66,7 +66,7 @@ export type Media =
   | { funnel: FunnelData } // the interactive funnel: first release, or after the fixes
   | { before: string; after: string } // two phone recordings side by side: the original, then the fix
   | { live: string; ratio: number; title: string; mat?: boolean; design?: number } // a live HTML page (a shader running for real), framed; mat for a tool on the grey. design: lay the page out at this width and scale it down to fit, so a desktop page keeps its desktop layout (click in and scroll)
-  | { board: string; alt: string } // one board or still (a design file's frame), in the shell
+  | { board: string; alt: string; width?: number; height?: number } // one board or still (a design file's frame), in the shell
 
 export type Block =
   | { moment: Media; line: string; was?: { media: Media; line: string } } // was: the old design at this point, one click away (Now | Before)
@@ -260,7 +260,7 @@ function Art({ media }: { media: Media }) {
     return <div className="overflow-hidden rounded-[20px]" style={{ background: SHELL }}><Live src={media.live} ratio={media.ratio} title={media.title} design={media.design} /></div>
   }
   // eslint-disable-next-line @next/next/no-img-element
-  if ('board' in media) return <Shell><img src={media.board} alt={media.alt} className="block w-full" /></Shell>
+  if ('board' in media) return <Shell><img src={media.board} alt={media.alt} width={media.width} height={media.height} style={media.width && media.height ? { aspectRatio: `${media.width} / ${media.height}` } : undefined} className="block h-auto w-full" /></Shell>
   if ('carousel' in media) return <Carousel slides={media.carousel} ratio={media.ratio} size={media.size} bare={media.bare} />
   if ('funnel' in media) return <Funnel data={media.funnel} />
   if ('before' in media) return <PhonePair before={media.before} after={media.after} />
@@ -271,8 +271,8 @@ function Art({ media }: { media: Media }) {
     </div>
   )
   if ('replay' in media && media.phone) return <PhoneReplay src={media.replay} region={media.region} />
-  if ('replay' in media && media.ground) return <div className="overflow-hidden rounded-[24px]" style={{ background: SHELL }}><RecordingReplay src={media.replay} region={media.region} bare /></div>
-  if ('replay' in media) return <Mat><RecordingReplay src={media.replay} region={media.region} bare /></Mat>
+  if ('replay' in media && media.ground) return <div className="overflow-hidden rounded-[24px]" style={{ background: SHELL }}><RecordingReplay src={media.replay} region={media.region} width={media.width} height={media.height} bare /></div>
+  if ('replay' in media) return <Mat><RecordingReplay src={media.replay} region={media.region} width={media.width} height={media.height} bare /></Mat>
   if ('scene' in media) {
     const Scene = SCENES[media.scene]
     // A whole app (the Enterprise AI scenes) is a window with its own title bar, floating on the grey with an
@@ -296,17 +296,23 @@ function Art({ media }: { media: Media }) {
   return (
     // Stills paint their own grey ground, so they sit straight on the shell: no card round each
     <div className="grid grid-cols-2 gap-3 rounded-[20px] p-3" style={{ background: SHELL }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {media.stills.map((s) => typeof s === 'string'
-        // eslint-disable-next-line @next/next/no-img-element
-        ? <img key={s} src={s} alt="" className="block w-full" />
-        : (
-          <figure key={s.src} className="flex flex-col gap-2">
+      {media.stills.map((s) => {
+        const item = typeof s === 'string' ? { src: s } : s
+        const ratio = item.width && item.height ? { aspectRatio: `${item.width} / ${item.height}` } : undefined
+        if (!item.title) {
+          return (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={item.src} src={item.src} alt="" width={item.width} height={item.height} style={ratio} className="block h-auto w-full" />
+          )
+        }
+        return (
+          <figure key={item.src} className="flex flex-col gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s.src} alt={s.title} className="block w-full rounded-[6px]" />
-            <figcaption className="px-1 pb-1 text-[13px] leading-[20px]"><span style={{ color: INK }}>{s.title}</span>{s.note && <span style={{ color: GREY }}> {s.note}</span>}</figcaption>
+            <img src={item.src} alt={item.title} width={item.width} height={item.height} style={ratio} className="block h-auto w-full rounded-[6px]" />
+            <figcaption className="px-1 pb-1 text-[13px] leading-[20px]"><span style={{ color: INK }}>{item.title}</span>{item.note && <span style={{ color: GREY }}> {item.note}</span>}</figcaption>
           </figure>
-        ))}
+        )
+      })}
     </div>
   )
 }

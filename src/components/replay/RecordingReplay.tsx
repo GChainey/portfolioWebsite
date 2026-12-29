@@ -21,6 +21,9 @@ interface RecordingReplayProps {
   // Spotlight: show only this part of the screen, as a card on the backdrop, with no window
   region?: Region
   aspectRatio?: string
+  // Known native recording dimensions, to reserve exact aspect ratio before the JSON finishes fetching
+  width?: number
+  height?: number
   // Narration, as a subtitle over the bottom of the clip: each line starts `at` seconds into the
   // recording
   notes?: Note[]
@@ -32,12 +35,71 @@ interface RecordingReplayProps {
 const CARD = 1600 // ms the title holds before the clip
 const CARD_OUT = 450 // ms for it to lift away
 
+// Known dimensions for recordings whose native canvas differs from the 1280×800 default,
+// so aspect ratio and scale are exact on frame 0 before the replay JSON loads.
+const REPLAY_DIMENSIONS: Record<string, { width: number; height: number }> = {
+  '/replays/bestpractice/before.json': { width: 720, height: 800 },
+  '/replays/bestpractice/final.json': { width: 960, height: 704 },
+  '/replays/bestpractice/injury-claim.json': { width: 960, height: 704 },
+  '/replays/bestpractice/provider-dates.json': { width: 960, height: 704 },
+  '/replays/bestpractice/repeat.json': { width: 960, height: 704 },
+  '/replays/bestpractice/unavailable.json': { width: 960, height: 704 },
+  '/replays/compare/configurator.json': { width: 1600, height: 1000 },
+  '/replays/compare/rfi.json': { width: 1440, height: 900 },
+  '/replays/configurator/brand.json': { width: 1600, height: 1000 },
+  '/replays/configurator/edit.json': { width: 1600, height: 1000 },
+  '/replays/configurator/four-steps.json': { width: 1600, height: 1000 },
+  '/replays/configurator/jev-match.json': { width: 1600, height: 1000 },
+  '/replays/configurator/models.json': { width: 1600, height: 1000 },
+  '/replays/configurator/overview.json': { width: 1600, height: 1000 },
+  '/replays/configurator/process-card.json': { width: 1600, height: 1000 },
+  '/replays/configurator/qr.json': { width: 1600, height: 1000 },
+  '/replays/configurator/real-data.json': { width: 1600, height: 1000 },
+  '/replays/configurator/show-prompt.json': { width: 1600, height: 1000 },
+  '/replays/eai-settings/before-levels.json': { width: 1440, height: 900 },
+  '/replays/eai-settings/before-parts.json': { width: 1440, height: 900 },
+  '/replays/eai-settings/dialog.json': { width: 1440, height: 900 },
+  '/replays/eai-settings/features.json': { width: 1440, height: 900 },
+  '/replays/eai-settings/nested.json': { width: 1440, height: 900 },
+  '/replays/products/dispatch-app.json': { width: 1440, height: 900 },
+  '/replays/products/thesis-app.json': { width: 1440, height: 900 },
+  '/replays/rfp/chat-sources.json': { width: 1440, height: 900 },
+  '/replays/rfp/overview-v5.json': { width: 1440, height: 900 },
+  '/replays/rfp/rfi-source.json': { width: 1440, height: 900 },
+  '/replays/rfp/spot-ask.json': { width: 1440, height: 900 },
+  '/replays/rfp/spot-rewrite-fast.json': { width: 1440, height: 900 },
+  '/replays/rfp/spot-rewrite.json': { width: 1440, height: 900 },
+  '/replays/rfp/spot-rfi.json': { width: 1440, height: 900 },
+  '/replays/rfp/spot-scenario.json': { width: 1440, height: 900 },
+  '/replays/rfp/spot-suggest.json': { width: 1440, height: 900 },
+  '/replays/rfp/spot-warsaw.json': { width: 1440, height: 900 },
+  '/replays/rfp/ssd-case.json': { width: 1440, height: 900 },
+  '/replays/rfp/tenancy-switch.json': { width: 1440, height: 900 },
+  '/replays/seek/all-tab.json': { width: 390, height: 844 },
+  '/replays/seek/cards-after.json': { width: 390, height: 844 },
+  '/replays/seek/cards-before.json': { width: 390, height: 844 },
+  '/replays/seek/cards.json': { width: 390, height: 844 },
+  '/replays/seek/connect-after.json': { width: 390, height: 844 },
+  '/replays/seek/connect-before.json': { width: 390, height: 844 },
+  '/replays/seek/hero.json': { width: 390, height: 844 },
+  '/replays/seek/release.json': { width: 390, height: 844 },
+  '/replays/website/first-prototype.json': { width: 1440, height: 900 },
+  '/replays/website/round-1.json': { width: 1440, height: 900 },
+  '/replays/website/site.json': { width: 1440, height: 900 },
+}
+
+function initialDimensions(src: string, width?: number, height?: number) {
+  if (width && height) return { width, height }
+  const cleanSrc = src.split('?')[0]
+  return REPLAY_DIMENSIONS[cleanSrc] ?? { width: 1280, height: 800 }
+}
+
 type Recording = { meta: { width: number; height: number; duration: number; mouse?: boolean }; events: unknown[] }
 
-export function RecordingReplay({ src, region, aspectRatio, notes, bar = true, title, bare = false }: RecordingReplayProps) {
+export function RecordingReplay({ src, region, aspectRatio, width, height, notes, bar = true, title, bare = false }: RecordingReplayProps) {
   const box = useRef<HTMLDivElement>(null)
   const root = useRef<HTMLDivElement>(null)
-  const [size, setSize] = useState({ width: 1280, height: 800 })
+  const [size, setSize] = useState(() => initialDimensions(src, width, height))
   const [mouse, setMouse] = useState(false)
   const [scale, setScale] = useState(0)
   const player = useRef<{ play: (t?: number) => void; pause: (t?: number) => void; destroy: () => void; getCurrentTime: () => number } | null>(null)
@@ -46,6 +108,10 @@ export function RecordingReplay({ src, region, aspectRatio, notes, bar = true, t
   const [card, setCard] = useState(!!title)
   const carding = useRef(!!title)
   const cardTimer = useRef<ReturnType<typeof setTimeout>>()
+
+  useEffect(() => {
+    setSize(initialDimensions(src, width, height))
+  }, [src, width, height])
 
   const view = region ?? { x: 0, y: 0, width: size.width, height: size.height }
 

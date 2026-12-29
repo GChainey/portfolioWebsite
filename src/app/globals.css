@@ -47,6 +47,12 @@
     --input: #e5e5e5;
     --ring: #0a0a0a;
     --radius: 0.5rem;
+
+    /* Homepage spacing defaults; overridden pre-paint when URL params (?sec=, ?intro=, ?cards=, ?w=) are set */
+    --sec: 240px;
+    --intro: 80px;
+    --cards: 200px;
+    --card-w: 540px;
   }
 
 
@@ -61,10 +67,11 @@
 
   /* Phones: no grey flash over a tapped control (they all have their own :active), no font
      inflation in landscape, no wait for a double tap, and a long press doesn't select a
-     button's label */
+     button's label. Reserve scrollbar gutter so modals locking body scroll don't shift layout. */
   html {
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
   }
   button, a, [role="button"] {
     touch-action: manipulation;

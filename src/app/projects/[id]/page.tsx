@@ -244,6 +244,7 @@ ${articleText(project.content).slice(0, TLDR_ARTICLE_CHARS)}
   }
 
   const isEssay = project.category === 'Article'
+  const heroStyle = project.heroSize ? { aspectRatio: `${project.heroSize.width} / ${project.heroSize.height}` } : undefined
   // Its piece on the homepage, if it has one: its colour and what it made possible
   const piece = SHOWCASE_SECTIONS.flatMap((x) => x.pieces).find((x) => x.caseStudy === `/projects/${project.id}`)
 
@@ -336,10 +337,29 @@ ${articleText(project.content).slice(0, TLDR_ARTICLE_CHARS)}
                   ) : project.heroImage ? (
                     <HeroFrame grid={project.heroFrame === 'grid'} bar={!!project.heroVideo} url={project.heroUrl}>
                       {project.heroVideo ? (
-                        <video src={project.heroVideo} poster={project.heroImage} aria-label={project.title} autoPlay loop muted playsInline className="block h-auto w-full" />
+                        <video
+                          src={project.heroVideo}
+                          poster={project.heroImage}
+                          width={project.heroSize?.width}
+                          height={project.heroSize?.height}
+                          style={heroStyle}
+                          aria-label={project.title}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="block h-auto w-full"
+                        />
                       ) : (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={project.heroImage} alt={project.title} className="block h-auto w-full" />
+                        <img
+                          src={project.heroImage}
+                          alt={project.title}
+                          width={project.heroSize?.width}
+                          height={project.heroSize?.height}
+                          style={heroStyle}
+                          className="block h-auto w-full"
+                        />
                       )}
                     </HeroFrame>
                   ) : null}
@@ -424,7 +444,15 @@ ${articleText(project.content).slice(0, TLDR_ARTICLE_CHARS)}
                   <div className="w-full mb-8">
                     {project.heroFrame === 'device' ? (
                       <Backdrop className="overflow-hidden">
-                        <img src={project.heroImage} alt={project.title} className="block w-full h-auto" />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={project.heroImage}
+                          alt={project.title}
+                          width={project.heroSize?.width}
+                          height={project.heroSize?.height}
+                          style={heroStyle}
+                          className="block w-full h-auto"
+                        />
                       </Backdrop>
                     ) : (
                     <HeroFrame grid={project.heroFrame === 'grid'} bar={!!project.heroVideo && project.heroFrame !== 'reel'} url={project.heroUrl}>
@@ -432,6 +460,9 @@ ${articleText(project.content).slice(0, TLDR_ARTICLE_CHARS)}
                         <video
                           src={project.heroVideo}
                           poster={project.heroImage}
+                          width={project.heroSize?.width}
+                          height={project.heroSize?.height}
+                          style={heroStyle}
                           aria-label={project.title}
                           autoPlay
                           loop
@@ -440,9 +471,13 @@ ${articleText(project.content).slice(0, TLDR_ARTICLE_CHARS)}
                           className="block w-full h-auto"
                         />
                       ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={project.heroImage}
                           alt={project.title}
+                          width={project.heroSize?.width}
+                          height={project.heroSize?.height}
+                          style={heroStyle}
                           className="block w-full h-auto"
                         />
                       )}
@@ -472,9 +507,9 @@ ${articleText(project.content).slice(0, TLDR_ARTICLE_CHARS)}
                 <div className="flex bg-border/40 rounded-full p-0.5">
                   <button
                     onClick={() => setViewMode('case')}
-                    className={`flex items-center gap-1.5 px-4 py-1.5 text-sm rounded-full transition-all ${
+                    className={`flex items-center gap-1.5 px-4 py-1.5 text-sm font-medium rounded-full transition-all ${
                       viewMode === 'case'
-                        ? 'bg-foreground text-background font-medium'
+                        ? 'bg-foreground text-background'
                         : 'text-muted hover:text-foreground'
                     }`}
                   >
@@ -483,9 +518,9 @@ ${articleText(project.content).slice(0, TLDR_ARTICLE_CHARS)}
                   </button>
                   <button
                     onClick={() => setViewMode('visual')}
-                    className={`flex items-center gap-1.5 px-4 py-1.5 text-sm rounded-full transition-all ${
+                    className={`flex items-center gap-1.5 px-4 py-1.5 text-sm font-medium rounded-full transition-all ${
                       viewMode === 'visual'
-                        ? 'bg-foreground text-background font-medium'
+                        ? 'bg-foreground text-background'
                         : 'text-muted hover:text-foreground'
                     }`}
                   >

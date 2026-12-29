@@ -80,10 +80,10 @@ export const STUDIES: Study[] = [
       {
         moment: {
           stills: [
-            { src: `${SITE}/remixes/03.webp`, title: 'Multiplier.', note: 'The calculator: what one build earns.' },
-            { src: `${SITE}/remixes/04.webp`, title: 'Shapeshifter.', note: 'The branding: name a company, the page wears it.' },
-            { src: `${SITE}/remixes/01.webp`, title: 'Refined.', note: 'The calm layout.' },
-            { src: `${SITE}/remixes/12.webp`, title: 'Shell intro.', note: 'The prompt box first.' },
+            { src: `${SITE}/remixes/03.webp`, title: 'Multiplier.', note: 'The calculator: what one build earns.', width: 1200, height: 750 },
+            { src: `${SITE}/remixes/04.webp`, title: 'Shapeshifter.', note: 'The branding: name a company, the page wears it.', width: 1200, height: 750 },
+            { src: `${SITE}/remixes/01.webp`, title: 'Refined.', note: 'The calm layout.', width: 1200, height: 750 },
+            { src: `${SITE}/remixes/12.webp`, title: 'Shell intro.', note: 'The prompt box first.', width: 1200, height: 750 },
           ],
         },
         line: 'The four the released site drew from.',

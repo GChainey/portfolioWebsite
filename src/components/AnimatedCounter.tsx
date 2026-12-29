@@ -7,9 +7,11 @@ interface AnimatedCounterProps {
   value: number
   duration?: number
   className?: string
+  prefix?: string
+  suffix?: string
 }
 
-export function AnimatedCounter({ value, duration = 2, className }: AnimatedCounterProps) {
+export function AnimatedCounter({ value, duration = 2, className, prefix = '', suffix = '' }: AnimatedCounterProps) {
   const ref = useRef<HTMLSpanElement>(null)
   const isInView = useInView(ref, { once: true })
   const [display, setDisplay] = useState('0')
@@ -33,5 +35,14 @@ export function AnimatedCounter({ value, duration = 2, className }: AnimatedCoun
     }
   }, [isInView, value, motionValue])
 
-  return <span ref={ref} className={className}>{display}</span>
+  return (
+    <span ref={ref} className={`inline-grid tabular-nums ${className ?? ''}`}>
+      <span className="col-start-1 row-start-1 invisible select-none" aria-hidden="true">
+        {prefix}{value.toLocaleString()}{suffix}
+      </span>
+      <span className="col-start-1 row-start-1 text-right">
+        {prefix}{display}{suffix}
+      </span>
+    </span>
+  )
 }
